@@ -1,5 +1,4 @@
 import { SiHomebridge } from "react-icons/si";
-import { AiOutlinePhone } from "react-icons/ai";
 import { HiOutlineLocationMarker } from "react-icons/hi";
 import { BiCalendarCheck } from "react-icons/bi";
 import { FiCheckCircle, FiXCircle } from "react-icons/fi";
@@ -16,9 +15,10 @@ import DeleteListingButton from "@/components/module/DeleteListingButton";
 import ToastViewport from "@/components/module/ToastViewport";
 import TransactionBadge from "@/components/module/TransactionBadge";
 import { getSiteUrl } from "@/utils/siteUrl";
-import { formatIranianMobile } from "@/utils/numberFormatting.mjs";
 import { containsPersianText } from "@/utils/textFormatting.mjs";
 import { Card as UICard } from "@/components/ui/card";
+import ListingContactActions from "@/components/module/ListingContactActions";
+import ListingViewTracker from "@/components/module/ListingViewTracker";
 
 function DetailsPage({
   profile,
@@ -83,6 +83,7 @@ function DetailsPage({
   };
   return (
     <div className="space-y-12">
+      <ListingViewTracker listingId={_id} enabled={Boolean(profile.published)} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -211,15 +212,11 @@ function DetailsPage({
                 {t("details.agency", { name: realState })}
               </p>
               {canViewContact ? (
-                <a
-                  className="mt-1 inline-flex items-center gap-1 rounded-lg text-sm font-semibold text-primary hover:underline"
-                  href={`tel:${phone}`}
-                >
-                  <AiOutlinePhone aria-hidden="true" />
-                  <bdi dir="ltr" className="tabular-nums">
-                    {formatIranianMobile(phone, language)}
-                  </bdi>
-                </a>
+                <ListingContactActions
+                  listingId={_id}
+                  phone={phone}
+                  language={language}
+                />
               ) : (
                 <Link
                   className="mt-1 inline-flex items-center gap-1 rounded-lg text-sm font-semibold text-primary hover:underline"
@@ -255,15 +252,7 @@ function DetailsPage({
             </p>
           </div>
           <ShareButton />
-          {canViewContact ? (
-            <a
-              className="mt-4 flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-extrabold text-primary-foreground shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
-              href={`tel:${phone}`}
-            >
-              <AiOutlinePhone aria-hidden="true" />
-              {t("details.callAgent")}
-            </a>
-          ) : (
+          {!canViewContact && (
             <Link
               className="mt-4 flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-extrabold text-primary-foreground shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
               href="/signin"

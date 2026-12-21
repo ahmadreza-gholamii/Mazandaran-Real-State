@@ -8,7 +8,8 @@ submitted listings.
 
 - Node.js 20.18.1 or newer
 - npm
-- A MongoDB database
+- A MongoDB replica set (for example, MongoDB Atlas; moderation and audit
+  writes use transactions)
 
 ## Local setup
 
@@ -25,6 +26,8 @@ submitted listings.
    NEXT_PUBLIC_SITE_URL=http://localhost:3000
    NEXTAUTH_URL=http://localhost:3000
    NEXTAUTH_SECRET=<a-long-random-secret>
+   RESEND_API_KEY=<resend-api-key>
+   EMAIL_FROM=KhanehYar <noreply@your-verified-domain.example>
    CLOUDINARY_CLOUD_NAME=<cloud-name>
    CLOUDINARY_API_KEY=<api-key>
    CLOUDINARY_API_SECRET=<api-secret>
@@ -42,6 +45,11 @@ submitted listings.
    Set `NEXT_PUBLIC_SITE_URL` to the canonical HTTPS origin of the production
    site (for example, `https://your-domain.example`) so metadata, canonical
    URLs, robots.txt, and the sitemap point to the deployed domain.
+   Password recovery uses the official Resend SDK. Create a Resend API key and
+   verify the sending domain in Resend, then set `EMAIL_FROM` to an address on
+   that verified domain. Set `NEXT_PUBLIC_SITE_URL` to the public site origin;
+   reset links are generated from this value and never from the incoming
+   request host. For local development, `http://localhost:3000` is allowed.
 
 3. Start the development server:
 
@@ -85,6 +93,8 @@ npm start
    to the platform's
    environment settings for each required environment. Do not commit
    credentials or paste them into build logs.
+   Also configure `RESEND_API_KEY` and an `EMAIL_FROM` address on a verified
+   Resend sending domain for password recovery and password-change notices.
 3. Ensure the MongoDB service allows connections from the deployment
    environment.
 4. Deploy with `npm run build` as the build command and `npm start` as the

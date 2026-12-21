@@ -13,8 +13,14 @@ import {
 } from "@/utils/listingFilters.mjs";
 import {
   canOwnerEditListing,
+  getOwnerEditableFilter,
   getResubmissionFields,
 } from "@/utils/listingStatus.mjs";
+import {
+  createListingSubmissionDigest,
+  hashListingSubmissionKey,
+} from "@/utils/listingSubmissions.mjs";
+import { isListingOwner } from "@/utils/listingAuthorization.mjs";
 
 const categories = ["villa", "apartment", "store", "office"];
 const sortOptions = {
@@ -103,18 +109,21 @@ export async function GET(req) {
 }
 
 export async function POST(req) {
+  let submissionKeyHash;
+  let submissionDigest;
+  let submittingUserId;
   try {
     await connectDB();
 
     const session = await getServerSession(authOptions);
-    if (!session) {
+    if (!session?.user?.email) {
       return NextResponse.json(
         { error: "api.unauthenticated" },
         { status: 401 },
       );
     }
 
-    const user = await User.findOne({ email: session.user.email });
+    const user = await User.findOne({ email: session.user.email }).select("_id");
     if (!user) {
       return NextResponse.json(
         { error: "api.userMissing" },
@@ -140,11 +149,28 @@ export async function POST(req) {
       );
     }
 
-    await Profile.create({
+    submissionKeyHash = hashListingSubmissionKey(
+      req.headers.get("idempotency-key"),
+    );
+    if (!submissionKeyHash) {
+      return NextResponse.json(
+        { error: "api.invalidSubmissionKey" },
+        { status: 400 },
+      );
+    }
+    submissionDigest = createListingSubmissionDigest({
+      ...validation.data,
+      removedImageIds: validation.removedImageIds,
+    });
+    submittingUserId = user._id;
+
+    const [profile] = await Profile.create([{
       ...validation.data,
       userId: new Types.ObjectId(user._id),
+      submissionKeyHash,
+      submissionDigest,
       ...getResubmissionFields(),
-    });
+    }]);
     const retainedImageIds = new Set(
       validation.data.images.map((image) => image.publicId),
     );
@@ -157,11 +183,35 @@ export async function POST(req) {
     return NextResponse.json(
       {
         message: "form.created",
+        listingId: String(profile._id),
         ...(cleanupFailed && { warning: "form.imageCleanupFailed" }),
       },
       { status: 201 },
     );
   } catch (error) {
+    if (error?.code === 11000 && submissionKeyHash && submittingUserId) {
+      const existing = await Profile.findOne({
+        userId: submittingUserId,
+        submissionKeyHash,
+      })
+        .select("+submissionDigest")
+        .lean();
+      if (existing) {
+        if (existing.submissionDigest !== submissionDigest) {
+          return NextResponse.json(
+            { error: "api.duplicateSubmission" },
+            { status: 409 },
+          );
+        }
+        return NextResponse.json(
+          {
+            message: "form.created",
+            listingId: String(existing._id),
+          },
+          { status: 201 },
+        );
+      }
+    }
     logProfileFailure("Profile creation", error);
     return NextResponse.json(
       { error: "common.serverError" },
@@ -175,14 +225,14 @@ export async function PATCH(req) {
     await connectDB();
 
     const session = await getServerSession(authOptions);
-    if (!session) {
+    if (!session?.user?.email) {
       return NextResponse.json(
         { error: "api.unauthenticated" },
         { status: 401 },
       );
     }
 
-    const user = await User.findOne({ email: session.user.email });
+    const user = await User.findOne({ email: session.user.email }).select("_id");
     if (!user) {
       return NextResponse.json(
         { error: "api.userMissing" },
@@ -219,7 +269,7 @@ export async function PATCH(req) {
       return NextResponse.json({ error: "api.listingMissing" }, { status: 404 });
     }
 
-    if (!user._id.equals(profile.userId)) {
+    if (!isListingOwner(user._id, profile.userId)) {
       return NextResponse.json(
         { error: "api.forbidden" },
         { status: 403 },
@@ -242,9 +292,22 @@ export async function PATCH(req) {
         .filter((publicId) => !retainedImageIds.has(publicId)),
     ].filter((publicId) => !retainedImageIds.has(publicId));
 
-    Object.assign(profile, validation.data, getResubmissionFields());
-
-    await profile.save();
+    const updatedProfile = await Profile.findOneAndUpdate(
+      getOwnerEditableFilter(input._id, user._id),
+      {
+        $set: {
+          ...validation.data,
+          ...getResubmissionFields(),
+        },
+      },
+      { new: true, runValidators: true },
+    );
+    if (!updatedProfile) {
+      return NextResponse.json(
+        { error: "api.listingNotEditable" },
+        { status: 409 },
+      );
+    }
     const cleanupFailed = await cleanupUnusedListingImages(
       removedImageIds,
       user._id,
@@ -253,7 +316,7 @@ export async function PATCH(req) {
     return NextResponse.json(
       {
         message: "form.updated",
-        status: profile.status,
+        status: updatedProfile.status,
         ...(cleanupFailed && { warning: "form.imageCleanupFailed" }),
       },
       { status: 200 },

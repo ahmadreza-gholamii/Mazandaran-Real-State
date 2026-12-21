@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import TextInput from "../module/TextInput";
 import RadioList from "../module/RadioList";
 import TextList from "../module/TextList";
@@ -56,6 +56,7 @@ function AddProfilePage({ data }) {
   const [isLoading, setIsLoading] = useState(false);
   const [isUploadingImages, setIsUploadingImages] = useState(false);
   const [removedImageIds, setRemovedImageIds] = useState([]);
+  const submissionKeyRef = useRef(null);
   const [profileData, setProfileData] = useState(
     () =>
       data
@@ -187,7 +188,12 @@ function AddProfilePage({ data }) {
       const res = await fetch("/api/profile", {
         method: "POST",
         body: JSON.stringify({ ...profileData, removedImageIds }),
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "Idempotency-Key":
+            submissionKeyRef.current ||
+            (submissionKeyRef.current = crypto.randomUUID()),
+        },
       });
       const result = await res.json();
       if (!res.ok) {
@@ -196,6 +202,7 @@ function AddProfilePage({ data }) {
         toast.success(t("form.created"));
         if (result.warning) toast.error(t(result.warning));
         setRemovedImageIds([]);
+        submissionKeyRef.current = null;
         setProfileData(createEmptyProfileData());
       }
     } catch {

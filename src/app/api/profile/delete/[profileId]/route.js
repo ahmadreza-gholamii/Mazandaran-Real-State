@@ -6,6 +6,8 @@ import { getServerSession } from "next-auth";
 import { NextResponse } from "next/server";
 import { isValidProfileId } from "@/utils/profileValidation";
 import { cleanupUnusedListingImages } from "@/utils/cleanupListingImages";
+import { isListingOwner } from "@/utils/listingAuthorization.mjs";
+import ListingAnalyticsEvent from "@/models/ListingAnalyticsEvent";
 
 export async function DELETE(req, context) {
   try {
@@ -17,14 +19,14 @@ export async function DELETE(req, context) {
     }
 
     const session = await getServerSession(authOptions);
-    if (!session) {
+    if (!session?.user?.email) {
       return NextResponse.json(
         { error: "api.unauthenticated" },
         { status: 401 },
       );
     }
 
-    const user = await User.findOne({ email: session.user.email });
+    const user = await User.findOne({ email: session.user.email }).select("_id");
     if (!user) {
       return NextResponse.json(
         { error: "api.userMissing" },
@@ -38,16 +40,25 @@ export async function DELETE(req, context) {
       return NextResponse.json({ error: "api.listingMissing" }, { status: 404 });
     }
 
-    const isOwner = user._id.equals(profile.userId);
-    if (!isOwner) {
+    if (!isListingOwner(user._id, profile.userId)) {
       return NextResponse.json(
         { error: "api.forbidden" },
         { status: 403 },
       );
     }
 
-    await Profile.deleteOne({ _id: profileId });
+    const deletion = await Profile.deleteOne({
+      _id: profileId,
+      userId: user._id,
+    });
+    if (deletion.deletedCount !== 1) {
+      return NextResponse.json(
+        { error: "api.forbidden" },
+        { status: 409 },
+      );
+    }
     let cleanupFailed = false;
+    let analyticsCleanupFailed = false;
     try {
       await User.updateMany(
         { favorites: profileId },
@@ -56,6 +67,15 @@ export async function DELETE(req, context) {
     } catch {
       console.error("Deleted listing favorite cleanup failed.");
       cleanupFailed = true;
+    }
+
+    try {
+      await ListingAnalyticsEvent.deleteMany({ listingId: profile._id });
+    } catch (error) {
+      console.error("Deleted listing analytics cleanup failed.", {
+        name: error instanceof Error ? error.name : "UnknownError",
+      });
+      analyticsCleanupFailed = true;
     }
 
     cleanupFailed =
@@ -68,6 +88,9 @@ export async function DELETE(req, context) {
       {
         message: "dashboard.deleted",
         ...(cleanupFailed && { warning: "form.imageCleanupFailed" }),
+        ...(analyticsCleanupFailed && {
+          analyticsWarning: "analytics.cleanupFailed",
+        }),
       },
       { status: 200 },
     );

@@ -4,6 +4,7 @@ import AdminCard from "../module/AdminCard";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { Toaster } from "react-hot-toast";
 import { EmptyState } from "@/components/ui/empty-state";
+import ListingAnalyticsPanel from "@/components/module/ListingAnalyticsPanel";
 
 function AdminPage({ profiles }) {
   const { t } = useLanguage();
@@ -14,6 +15,7 @@ function AdminPage({ profiles }) {
         <h1 className="mt-2 text-2xl font-black">{t("dashboard.adminTitle")}</h1>
         <p className="mt-2 text-muted-foreground">{t("dashboard.adminWelcome")}</p>
       </div>
+      <ListingAnalyticsPanel scope="platform" />
       {profiles.length === 0 && (
         <EmptyState
           className="mb-5 rounded-2xl border border-dashed border-border bg-surface p-8"

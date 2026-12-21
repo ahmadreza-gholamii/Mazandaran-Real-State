@@ -88,6 +88,12 @@ function SignInPage() {
             }}
           />
         </FormField>
+        <Link
+          className="justify-self-start text-sm font-semibold text-primary hover:underline"
+          href="/forgot-password"
+        >
+          {t("auth.forgotPasswordLink")}
+        </Link>
         {loading ? <Loader /> : <Button className="mt-2 h-auto min-h-12 rounded-xl px-5 py-3.5 font-bold shadow-sm hover:-translate-y-0.5 hover:shadow-md" size="lg" type="submit">{t("auth.signin")}</Button>}
       </form>
       <p className="mt-6 text-center text-sm text-muted-foreground">

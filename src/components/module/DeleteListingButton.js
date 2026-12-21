@@ -38,6 +38,7 @@ function DeleteListingButton({
 
       toast.success(t(result.message));
       if (result.warning) toast.error(t(result.warning));
+      if (result.analyticsWarning) toast.error(t(result.analyticsWarning));
       setIsOpen(false);
       if (redirectTo) router.push(redirectTo);
       router.refresh();

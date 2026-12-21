@@ -36,13 +36,6 @@ async function ProfileDetails({ params }) {
   }
   if (profile.published && !PUBLIC_CITY_VALUES.includes(profile.city)) notFound();
 
-  if (profile.published) {
-    await Profile.updateOne(
-      { _id: profile._id, published: true },
-      { $inc: { views: 1 } },
-    );
-  }
-
   const relatedFilter = {
     _id: { $ne: profile._id },
     published: true,

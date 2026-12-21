@@ -31,6 +31,42 @@ export function getResubmissionFields() {
   };
 }
 
+export function getPendingReviewFilter(profileId, adminId) {
+  return {
+    _id: profileId,
+    published: { $ne: true },
+    userId: { $ne: adminId },
+    $or: [
+      { status: "pending_review" },
+      { status: "draft" },
+      { status: { $exists: false } },
+    ],
+  };
+}
+
+export function getOwnerEditableFilter(profileId, userId) {
+  return {
+    _id: profileId,
+    userId,
+    $or: [
+      { published: true },
+      { status: { $in: ["pending_review", "needs_revision", "published"] } },
+      { status: "draft", published: false },
+      { status: { $exists: false }, published: false },
+    ],
+  };
+}
+
+export function getOwnerStatusFilter(profileId, userId, currentStatus) {
+  return {
+    _id: profileId,
+    userId,
+    ...(currentStatus === "published"
+      ? { $or: [{ published: true }, { status: "published" }] }
+      : { status: currentStatus, published: { $ne: true } }),
+  };
+}
+
 export function validateReviewDecision(status, reason) {
   if (!ADMIN_REVIEW_STATUSES.has(status)) {
     return { error: "api.invalidListingStatus" };
@@ -53,6 +89,7 @@ export function validateReviewDecision(status, reason) {
       published: status === "published",
       reviewReason: status === "published" ? "" : normalizedReason,
     },
+    comment: normalizedReason,
   };
 }
 

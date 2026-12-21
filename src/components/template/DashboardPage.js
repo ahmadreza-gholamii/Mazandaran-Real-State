@@ -27,6 +27,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { FormField } from "@/components/ui/form-field";
+import ListingAnalyticsPanel from "@/components/module/ListingAnalyticsPanel";
 
 function DashboardPage({ account }) {
   const { t, language } = useLanguage();
@@ -227,6 +228,7 @@ function DashboardPage({ account }) {
           ))}
         </ul>
       </section>
+      {account.role !== "ADMIN" && <ListingAnalyticsPanel scope="owner" />}
       <Toaster />
     </Card>
   );

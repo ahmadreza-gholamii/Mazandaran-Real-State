@@ -14,6 +14,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card as UICard } from "@/components/ui/card";
+import ListingReviewHistory from "@/components/module/ListingReviewHistory";
 
 function DashboardCard({ data }) {
   const { t } = useLanguage();
@@ -86,6 +87,7 @@ function DashboardCard({ data }) {
             </p>
           </aside>
       )}
+      <ListingReviewHistory profileId={data._id} />
       <Card data={data} showFavorite={false} />
       <div className="mt-3 flex flex-row items-stretch gap-2">
         {canEdit && (

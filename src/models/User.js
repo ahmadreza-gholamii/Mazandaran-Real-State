@@ -21,6 +21,15 @@ const userSchema = new Schema({
     type: String,
     required: true,
   },
+  sessionVersion: {
+    type: Number,
+    default: 0,
+    min: 0,
+  },
+  passwordChangedAt: {
+    type: Date,
+    default: null,
+  },
   role: {
     type: String,
     enum: ["USER", "ADMIN"],

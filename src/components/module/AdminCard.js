@@ -14,6 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { FormField } from "@/components/ui/form-field";
 import TransactionBadge from "@/components/module/TransactionBadge";
+import ListingReviewHistory from "@/components/module/ListingReviewHistory";
 
 function AdminCard({ profile }) {
   const { t, formatNumber } = useLanguage();
@@ -137,6 +138,7 @@ function AdminCard({ profile }) {
           {reviewReason}
         </p>
       )}
+      <ListingReviewHistory profileId={_id} />
       <FormField
         className="mt-3"
         label={t("dashboard.reviewReason")}

@@ -9,7 +9,7 @@ import { PUBLIC_CITY_VALUES } from "@/constants/listingOptions.mjs";
 export async function GET() {
   try {
     const session = await getServerSession(authOptions);
-    if (!session) {
+    if (!session?.user?.email) {
       return NextResponse.json(
         { error: "api.unauthenticated" },
         { status: 401 },

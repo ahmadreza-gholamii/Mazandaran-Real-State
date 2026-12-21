@@ -6,15 +6,15 @@ export const metadata = {
 const sections = [
   {
     title: "1. Information We Collect",
-    content: "When you create an account or use our website, we may collect personal information such as your email address and other information you voluntarily provide. We also collect certain technical information, such as browser type and usage data, to maintain and improve our services.",
+    content: "When you create an account or use our website, we may collect personal information such as your email address and other information you voluntarily provide. For listing analytics, we use a first-party anonymous browser identifier to count deduplicated listing views and contact actions. We do not retain raw IP addresses or browser fingerprints; a keyed, short-lived network-address hash is used only to limit automated or repeated analytics requests.",
   },
   {
     title: "2. How We Use Your Information",
-    content: "We use your information to create and manage user accounts, verify email addresses, provide password reset functionality, send essential account notifications, maintain website security, and improve our services.",
+    content: "We use your information to create and manage user accounts, provide password reset functionality, send essential account notifications, maintain website security, and understand listing performance through aggregated, anonymous analytics.",
   },
   {
     title: "3. Transactional Emails",
-    content: "We use Mailjet as our email delivery service to send essential transactional emails, including account verification messages, password reset links, and account-related notifications. Your email address may be shared with Mailjet solely for the purpose of delivering these messages.",
+    content: "We use Resend to send password reset links and password-change notifications. Your email address may be shared with Resend solely to deliver these security-related messages.",
   },
   {
     title: "4. Marketing Communications",
@@ -38,7 +38,7 @@ const sections = [
   },
   {
     title: "9. Cookies",
-    content: "Our website may use cookies or similar technologies when necessary for authentication, security, and website functionality. Additional cookies may be used if we introduce analytics or other optional services.",
+    content: "Our website uses cookies for authentication and functionality. A signed, first-party anonymous visitor cookie may be stored for up to 90 days to deduplicate listing analytics. Analytics records store a keyed hash of that identifier, not the raw cookie value, and listing events are removed when the listing is deleted.",
   },
   {
     title: "10. Changes to This Privacy Policy",

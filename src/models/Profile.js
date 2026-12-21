@@ -141,11 +141,28 @@ const profileSchema = new Schema(
       maxlength: 1000,
       default: "",
     },
+    submissionKeyHash: {
+      type: String,
+      select: false,
+      immutable: true,
+    },
+    submissionDigest: {
+      type: String,
+      select: false,
+      immutable: true,
+    },
   },
   { timestamps: true },
 );
 
 profileSchema.index({ userId: 1, createdAt: -1 });
+profileSchema.index(
+  { userId: 1, submissionKeyHash: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { submissionKeyHash: { $type: "string" } },
+  },
+);
 profileSchema.index({ status: 1, createdAt: 1 });
 profileSchema.index({ published: 1, createdAt: -1, _id: -1 });
 profileSchema.index({ published: 1, views: -1, createdAt: -1, _id: -1 });

@@ -1,14 +1,20 @@
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import Profile from "@/models/Profile";
+import ListingReviewEvent from "@/models/ListingReviewEvent";
 import User from "@/models/User";
 import connectDB from "@/utils/connectDB";
+import mongoose from "mongoose";
 import { getServerSession } from "next-auth";
 import { NextResponse } from "next/server";
 import { isValidProfileId } from "@/utils/profileValidation";
 import {
-  getListingStatus,
+  getPendingReviewFilter,
   validateReviewDecision,
 } from "@/utils/listingStatus.mjs";
+import {
+  canReviewListing,
+  isListingOwner,
+} from "@/utils/listingAuthorization.mjs";
 
 export async function PATCH(req, context) {
   try {
@@ -20,14 +26,16 @@ export async function PATCH(req, context) {
     }
 
     const session = await getServerSession(authOptions);
-    if (!session) {
+    if (!session?.user?.email) {
       return NextResponse.json(
         { error: "api.unauthenticated" },
         { status: 401 },
       );
     }
 
-    const user = await User.findOne({ email: session.user.email });
+    const user = await User.findOne({ email: session.user.email }).select(
+      "_id role",
+    );
     if (!user) {
       return NextResponse.json(
         { error: "api.userMissing" },
@@ -35,7 +43,7 @@ export async function PATCH(req, context) {
       );
     }
 
-    if (user.role !== "ADMIN") {
+    if (!canReviewListing(user.role, user._id)) {
       return NextResponse.json({ error: "api.forbidden" }, { status: 403 });
     }
 
@@ -64,30 +72,67 @@ export async function PATCH(req, context) {
       return NextResponse.json({ error: decision.error }, { status: 400 });
     }
 
-    const profile = await Profile.findById(profileId);
-    if (!profile) {
-      return NextResponse.json({ error: "api.listingMissing" }, { status: 404 });
+    const dbSession = await mongoose.startSession();
+    let updatedProfile = null;
+    try {
+      await dbSession.withTransaction(async () => {
+        updatedProfile = await Profile.findOneAndUpdate(
+          getPendingReviewFilter(profileId, user._id),
+          { $set: decision.data },
+          { new: true, runValidators: true, session: dbSession },
+        );
+        if (!updatedProfile) return;
+
+        await ListingReviewEvent.create(
+          [
+            {
+              listingId: updatedProfile._id,
+              adminId: user._id,
+              previousStatus: "pending_review",
+              newStatus: decision.data.status,
+              actionType: decision.data.status,
+              comment: decision.comment,
+            },
+          ],
+          { session: dbSession },
+        );
+      });
+    } finally {
+      await dbSession.endSession();
     }
-    if (getListingStatus(profile) !== "pending_review") {
+
+    if (!updatedProfile) {
+      const profile = await Profile.findById(profileId).select(
+        "userId status published",
+      );
+      if (!profile) {
+        return NextResponse.json(
+          { error: "api.listingMissing" },
+          { status: 404 },
+        );
+      }
+      if (isListingOwner(user._id, profile.userId)) {
+        return NextResponse.json({ error: "api.forbidden" }, { status: 403 });
+      }
       return NextResponse.json(
         { error: "api.invalidListingStatus" },
         { status: 409 },
       );
     }
 
-    Object.assign(profile, decision.data);
-    await profile.save();
-
     const message = {
       published: "dashboard.published",
       needs_revision: "dashboard.revisionRequested",
       rejected: "dashboard.rejected",
-    }[profile.status];
+    }[updatedProfile.status];
     return NextResponse.json(
-      { message, status: profile.status },
+      { message, status: updatedProfile.status },
       { status: 200 },
     );
-  } catch {
+  } catch (error) {
+    console.error("Listing moderation failed.", {
+      name: error instanceof Error ? error.name : "UnknownError",
+    });
     return NextResponse.json(
       { error: "common.serverError" },
       { status: 500 },

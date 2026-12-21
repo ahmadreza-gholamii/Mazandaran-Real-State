@@ -5,7 +5,21 @@ export function normalizeDigits(value = "") {
 }
 
 export function isValidEmail(value = "") {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(value).trim());
+  const email = String(value).trim();
+  return email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+}
+
+export function validateNewPassword(password) {
+  if (typeof password !== "string" || password.length < 8) {
+    return { error: "auth.passwordTooShort" };
+  }
+  if (
+    password.length > 128 ||
+    new TextEncoder().encode(password).length > 72
+  ) {
+    return { error: "auth.passwordTooLong" };
+  }
+  return { valid: true };
 }
 
 export function normalizeIranianPhone(value = "") {

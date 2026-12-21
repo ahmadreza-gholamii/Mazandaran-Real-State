@@ -18,8 +18,13 @@ export async function POST(req) {
       throw error;
     }
 
-    const { email: rawEmail, password } = input || {};
-    const email = String(rawEmail || "").trim().toLowerCase();
+    if (!input || typeof input !== "object" || Array.isArray(input)) {
+      return NextResponse.json({ error: "auth.signupError" }, { status: 400 });
+    }
+
+    const { email: rawEmail, password } = input;
+    const email =
+      typeof rawEmail === "string" ? rawEmail.trim().toLowerCase() : "";
     const validEmail = isValidEmail(email);
     const validPassword =
       typeof password === "string" &&

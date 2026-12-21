@@ -6,9 +6,11 @@ import { getServerSession } from "next-auth";
 import { NextResponse } from "next/server";
 import { isValidProfileId } from "@/utils/profileValidation";
 import {
+  getOwnerStatusFilter,
   getListingStatus,
   validateOwnerStatusChange,
 } from "@/utils/listingStatus.mjs";
+import { isListingOwner } from "@/utils/listingAuthorization.mjs";
 
 export async function PATCH(req, context) {
   try {
@@ -20,7 +22,7 @@ export async function PATCH(req, context) {
     }
 
     const session = await getServerSession(authOptions);
-    if (!session) {
+    if (!session?.user?.email) {
       return NextResponse.json(
         { error: "api.unauthenticated" },
         { status: 401 },
@@ -36,7 +38,7 @@ export async function PATCH(req, context) {
     if (!profile) {
       return NextResponse.json({ error: "api.listingMissing" }, { status: 404 });
     }
-    if (!user._id.equals(profile.userId)) {
+    if (!isListingOwner(user._id, profile.userId)) {
       return NextResponse.json({ error: "api.forbidden" }, { status: 403 });
     }
 
@@ -56,17 +58,9 @@ export async function PATCH(req, context) {
     }
 
     const updatedProfile = await Profile.findOneAndUpdate(
-      {
-        _id: profileId,
-        userId: user._id,
-        ...(currentStatus === "published"
-          ? {
-              $or: [{ published: true }, { status: "published" }],
-            }
-          : { status: currentStatus }),
-      },
+      getOwnerStatusFilter(profileId, user._id, currentStatus),
       { $set: transition.data },
-      { new: true },
+      { new: true, runValidators: true },
     );
     if (!updatedProfile) {
       return NextResponse.json(
