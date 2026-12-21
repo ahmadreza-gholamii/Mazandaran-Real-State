@@ -1,0 +1,84 @@
+export const LISTING_STATUSES = Object.freeze([
+  "pending_review",
+  "needs_revision",
+  "rejected",
+  "published",
+  "sold",
+  "expired",
+]);
+
+const ADMIN_REVIEW_STATUSES = new Set([
+  "published",
+  "needs_revision",
+  "rejected",
+]);
+
+export function getListingStatus(profile) {
+  if (profile?.published === true) return "published";
+  if (LISTING_STATUSES.includes(profile?.status)) return profile.status;
+  return "pending_review";
+}
+
+export function canOwnerEditListing(profile) {
+  return !["rejected", "sold", "expired"].includes(getListingStatus(profile));
+}
+
+export function getResubmissionFields() {
+  return {
+    status: "pending_review",
+    published: false,
+    reviewReason: "",
+  };
+}
+
+export function validateReviewDecision(status, reason) {
+  if (!ADMIN_REVIEW_STATUSES.has(status)) {
+    return { error: "api.invalidListingStatus" };
+  }
+
+  const normalizedReason = typeof reason === "string" ? reason.trim() : "";
+  if (
+    (status === "needs_revision" || status === "rejected") &&
+    (!normalizedReason || normalizedReason.length > 1000)
+  ) {
+    return { error: "api.invalidReviewReason" };
+  }
+  if (normalizedReason.length > 1000) {
+    return { error: "api.invalidReviewReason" };
+  }
+
+  return {
+    data: {
+      status,
+      published: status === "published",
+      reviewReason: status === "published" ? "" : normalizedReason,
+    },
+  };
+}
+
+export function validateOwnerStatusChange(currentStatus, nextStatus) {
+  if (currentStatus === "published") {
+    if (nextStatus !== "sold" && nextStatus !== "expired") {
+      return { error: "api.invalidListingStatus" };
+    }
+    return {
+      data: {
+        status: nextStatus,
+        published: false,
+        reviewReason: "",
+      },
+    };
+  }
+
+  if ((currentStatus === "sold" || currentStatus === "expired") && nextStatus === "published") {
+    return {
+      data: {
+        status: "published",
+        published: true,
+        reviewReason: "",
+      },
+    };
+  }
+
+  return { error: "api.invalidListingStatus" };
+}
