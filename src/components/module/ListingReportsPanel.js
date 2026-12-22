@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 
-function ListingReportsPanel() {
+function ListingReportsPanel({ headingLevel = "h2" }) {
   const { t, language } = useLanguage();
   const [statusFilter, setStatusFilter] = useState("");
   const [page, setPage] = useState(1);
@@ -19,6 +19,7 @@ function ListingReportsPanel() {
   const [selections, setSelections] = useState({});
   const [notes, setNotes] = useState({});
   const [updatingId, setUpdatingId] = useState("");
+  const Heading = headingLevel;
 
   const loadReports = useCallback(async () => {
     const params = new URLSearchParams({ page: String(page), limit: "20" });
@@ -96,15 +97,21 @@ function ListingReportsPanel() {
     });
 
   return (
-    <section className="mt-10 space-y-4">
+    <section
+      aria-labelledby="listing-reports-title"
+      className="mt-10 space-y-4"
+    >
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-sm font-bold text-primary">
             {t("reports.adminEyebrow")}
           </p>
-          <h2 className="mt-1 text-xl font-black text-foreground">
+          <Heading
+            className="mt-1 text-xl font-black text-foreground"
+            id="listing-reports-title"
+          >
             {t("reports.adminTitle")}
-          </h2>
+          </Heading>
         </div>
         <label className="grid gap-1 text-xs font-semibold text-muted-foreground">
           {t("reports.filterStatus")}

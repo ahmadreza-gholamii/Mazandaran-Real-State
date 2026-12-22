@@ -26,7 +26,10 @@ import {
   deliverEmail,
   getPasswordResetEmailConfig,
 } from "../src/utils/passwordResetEmail.mjs";
-import { isValidEmail } from "../src/utils/validation.js";
+import {
+  isValidEmail,
+  validateAccountPasswordChange,
+} from "../src/utils/validation.js";
 
 const now = new Date("2026-12-21T12:00:00.000Z");
 
@@ -67,6 +70,7 @@ test("validates email and enforces the existing bcrypt password policy", async (
   assert.deepEqual(validateNewPassword("short"), {
     error: "auth.passwordTooShort",
   });
+
   assert.deepEqual(validateNewPassword("🙂".repeat(19)), {
     error: "auth.passwordTooLong",
   });
@@ -82,6 +86,41 @@ test("validates email and enforces the existing bcrypt password policy", async (
   assert.notEqual(passwordHash, "new-pass-123");
   assert.equal(await verifyPassword("new-pass-123", passwordHash), true);
   assert.equal(await verifyPassword("wrong-password", passwordHash), false);
+});
+
+test("validates optional account password changes with the signup policy", () => {
+  assert.deepEqual(validateAccountPasswordChange(), {
+    valid: true,
+    changeRequested: false,
+  });
+  assert.deepEqual(
+    validateAccountPasswordChange({ newPassword: "new-pass-123" }),
+    { error: "account.passwordFieldsRequired" },
+  );
+  assert.deepEqual(
+    validateAccountPasswordChange({
+      currentPassword: "old-pass-123",
+      newPassword: "short",
+      confirmPassword: "short",
+    }),
+    { error: "auth.passwordTooShort" },
+  );
+  assert.deepEqual(
+    validateAccountPasswordChange({
+      currentPassword: "old-pass-123",
+      newPassword: "new-pass-123",
+      confirmPassword: "different",
+    }),
+    { error: "auth.passwordMismatch" },
+  );
+  assert.deepEqual(
+    validateAccountPasswordChange({
+      currentPassword: "old-pass-123",
+      newPassword: "new-pass-123",
+      confirmPassword: "new-pass-123",
+    }),
+    { valid: true, changeRequested: true },
+  );
 });
 
 test("generates reset tokens with only a stable SHA-256 hash for storage", () => {
@@ -237,7 +276,8 @@ test("hashes rate-limit identifiers and applies persistent counters to email and
   );
   const counts = new Map();
   const RateLimitModel = {
-    async findOneAndUpdate(filter) {
+    async findOneAndUpdate(filter, update, options) {
+      assert.equal(options.updatePipeline, true);
       const count = (counts.get(filter._id) || 0) + 1;
       counts.set(filter._id, count);
       return { count };

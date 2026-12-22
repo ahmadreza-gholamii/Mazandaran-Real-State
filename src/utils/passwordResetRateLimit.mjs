@@ -89,7 +89,11 @@ export async function consumeFixedWindow({
           },
         },
       ],
-      { upsert: true, new: true, returnDocument: "after" },
+      {
+        upsert: true,
+        returnDocument: "after",
+        updatePipeline: true,
+      },
     );
     return record.count <= limit;
   } catch (error) {

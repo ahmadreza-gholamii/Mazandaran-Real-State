@@ -105,9 +105,9 @@ export async function GET(req) {
           active: {
             $sum: {
               $cond: [
-                { $nin: ["$status", ["converted", "lost"]] },
-                1,
+                { $in: ["$status", ["converted", "lost"]] },
                 0,
+                1,
               ],
             },
           },
@@ -182,6 +182,7 @@ export async function GET(req) {
   } catch (error) {
     console.error("Lead list could not be loaded.", {
       name: error instanceof Error ? error.name : "UnknownError",
+      code: Number.isInteger(error?.code) ? error.code : "no-code",
     });
     return NextResponse.json(
       { error: "common.serverError" },

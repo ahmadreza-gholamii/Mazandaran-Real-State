@@ -22,6 +22,32 @@ export function validateNewPassword(password) {
   return { valid: true };
 }
 
+export function validateAccountPasswordChange({
+  currentPassword = "",
+  newPassword = "",
+  confirmPassword = "",
+} = {}) {
+  const passwords = [currentPassword, newPassword, confirmPassword];
+  const changeRequested = passwords.some((password) => password !== "");
+  if (!changeRequested) return { valid: true, changeRequested: false };
+  if (passwords.some((password) => typeof password !== "string" || !password)) {
+    return { error: "account.passwordFieldsRequired" };
+  }
+  if (
+    currentPassword.length > 128 ||
+    new TextEncoder().encode(currentPassword).length > 72
+  ) {
+    return { error: "account.currentPasswordInvalid" };
+  }
+
+  const validation = validateNewPassword(newPassword);
+  if (validation.error) return validation;
+  if (newPassword !== confirmPassword) {
+    return { error: "auth.passwordMismatch" };
+  }
+  return { valid: true, changeRequested: true };
+}
+
 export function normalizeIranianPhone(value = "") {
   let phone = normalizeDigits(value).replace(/[\s()-]/g, "");
   if (phone.startsWith("+98")) phone = `0${phone.slice(3)}`;

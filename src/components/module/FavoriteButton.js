@@ -38,14 +38,18 @@ function FavoriteButton({ profileId, className = "" }) {
     <span className="relative inline-flex">
       <Button
         type="button"
-        variant="outline"
+        variant="ghost"
         size="icon"
         aria-label={t(isFavorite ? "favorites.remove" : "favorites.add")}
         aria-pressed={isFavorite}
         aria-busy={isSaving}
         disabled={isSaving || !isReady}
         onClick={clickHandler}
-        className={`size-10 rounded-full border-0 bg-surface/95 text-xl shadow transition hover:scale-105 disabled:opacity-60 ${className}`}
+        className={`size-9 rounded-full bg-surface/95 text-xl shadow transition hover:scale-105 disabled:opacity-60 sm:size-10 ${
+          isFavorite
+            ? "border-red-500 text-red-500"
+            : "border-current text-foreground"
+        } ${className}`}
       >
         {isSaving ? (
           <span

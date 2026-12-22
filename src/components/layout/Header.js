@@ -190,8 +190,10 @@ function Header() {
               <li className="flex flex-1" key={href}>
                 <Link
                   aria-current={active ? "page" : undefined}
-                  className={`flex min-h-16 w-full flex-col items-center justify-center gap-1 px-1 py-2 text-[0.68rem] font-bold transition ${
-                    active ? "text-primary" : "text-muted-foreground"
+                  className={`flex min-h-16 w-full flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[0.68rem] font-bold transition ${
+                    active
+                      ? "bg-accent text-primary shadow-sm ring-1 ring-inset ring-primary/20"
+                      : "text-muted-foreground hover:bg-accent/50"
                   }`}
                   href={href}
                 >

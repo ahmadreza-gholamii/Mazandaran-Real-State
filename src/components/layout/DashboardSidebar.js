@@ -11,6 +11,7 @@ import {
   FiList,
   FiPlusCircle,
   FiSearch,
+  FiBarChart2,
   FiUsers,
 } from "react-icons/fi";
 import { useLanguage } from "@/i18n/LanguageContext";
@@ -27,7 +28,14 @@ function DashboardSidebar({ children, role, email }) {
     { href: "/dashboard/favorites", label: t("favorites.title"), icon: <FiHeart /> },
     { href: "/dashboard/add", label: t("dashboard.addListing"), icon: <FiPlusCircle /> },
     ...(role === "ADMIN"
-      ? [{ href: "/admin", label: t("dashboard.pending"), icon: <FiClock /> }]
+      ? [
+          {
+            href: "/admin/overview",
+            label: t("analytics.platformTitle"),
+            icon: <FiBarChart2 />,
+          },
+          { href: "/admin", label: t("dashboard.pending"), icon: <FiClock /> },
+        ]
       : []),
   ];
 

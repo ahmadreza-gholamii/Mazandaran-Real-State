@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 
 const ranges = ["7d", "30d", "90d"];
 
-function ListingAnalyticsPanel({ scope }) {
+function ListingAnalyticsPanel({ scope, headingLevel = "h2" }) {
   const { t, language } = useLanguage();
   const [range, setRange] = useState("30d");
   const [retryCount, setRetryCount] = useState(0);
@@ -59,6 +59,7 @@ function ListingAnalyticsPanel({ scope }) {
   ];
   const maxViews = Math.max(1, ...(data?.dailyViews || []).map((day) => day.views));
   const labelStep = Math.max(1, Math.ceil((data?.dailyViews?.length || 1) / 7));
+  const Heading = headingLevel;
 
   return (
     <section aria-labelledby={`analytics-${scope}-title`} className="mt-8">
@@ -67,16 +68,16 @@ function ListingAnalyticsPanel({ scope }) {
           <p className="text-sm font-bold text-primary">
             {t("analytics.eyebrow")}
           </p>
-          <h2
+          <Heading
             className="mt-1 text-xl font-black text-foreground"
             id={`analytics-${scope}-title`}
           >
             {t(
               scope === "platform"
-                ? "analytics.platformTitle"
+                ? "analytics.performanceTitle"
                 : "analytics.ownerTitle",
             )}
-          </h2>
+          </Heading>
         </div>
         <label className="grid gap-1 text-xs font-semibold text-muted-foreground">
           {t("analytics.dateRange")}
