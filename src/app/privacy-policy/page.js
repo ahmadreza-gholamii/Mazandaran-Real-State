@@ -6,11 +6,11 @@ export const metadata = {
 const sections = [
   {
     title: "1. Information We Collect",
-    content: "When you create an account or use our website, we may collect personal information such as your email address and other information you voluntarily provide. For listing analytics, we use a first-party anonymous browser identifier to count deduplicated listing views and contact actions. We do not retain raw IP addresses or browser fingerprints; a keyed, short-lived network-address hash is used only to limit automated or repeated analytics requests.",
+    content: "When you create an account or use our website, we may collect personal information such as your email address and other information you voluntarily provide. When a signed-in visitor reveals a listing phone number or clicks its call link, we may associate their account contact details with a private lead visible to the listing owner and authorized administrators. Contact details are not independently verified. A signed-in user may report a listing; reporter identity is restricted to the moderation system and is never shown to public users or listing owners. For listing analytics, we use a first-party anonymous browser identifier to count deduplicated listing views and contact actions. We do not retain raw IP addresses or browser fingerprints; a keyed, short-lived network-address hash is used only to limit automated or repeated analytics requests.",
   },
   {
     title: "2. How We Use Your Information",
-    content: "We use your information to create and manage user accounts, provide password reset functionality, send essential account notifications, maintain website security, and understand listing performance through aggregated, anonymous analytics.",
+    content: "We use your information to create and manage user accounts, provide password reset functionality, send essential account notifications, maintain website security, help listing owners follow up with interested visitors, and understand listing performance through aggregated, anonymous analytics. Signed-in users may save private property search criteria; we use those preferences only to return matching published listings and prepare deduplicated match records. Saved searches are visible only to their owner.",
   },
   {
     title: "3. Transactional Emails",

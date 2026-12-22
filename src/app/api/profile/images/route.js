@@ -40,7 +40,9 @@ export async function POST(req) {
     }
 
     await connectDB();
-    const user = await User.findOne({ email: session.user.email }).select("_id");
+    const user = await User.findOne({ email: session.user.email })
+      .select("_id")
+      .lean();
     if (!user) {
       return NextResponse.json({ error: "api.userMissing" }, { status: 404 });
     }

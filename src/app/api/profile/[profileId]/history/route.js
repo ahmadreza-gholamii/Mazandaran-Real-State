@@ -25,8 +25,8 @@ export async function GET(req, context) {
 
     await connectDB();
     const [user, profile] = await Promise.all([
-      User.findOne({ email: session.user.email }).select("_id role"),
-      Profile.findById(profileId).select("userId"),
+      User.findOne({ email: session.user.email }).select("_id role").lean(),
+      Profile.findById(profileId).select("userId").lean(),
     ]);
     if (!user) {
       return NextResponse.json({ error: "api.userMissing" }, { status: 404 });

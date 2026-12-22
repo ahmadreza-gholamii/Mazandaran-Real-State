@@ -44,7 +44,9 @@ async function MyProfile({ searchParams }) {
       ? requestedTransactionType
       : "";
 
-  const user = await User.findOne({ email: session.user.email }).select("_id");
+  const user = await User.findOne({ email: session.user.email })
+    .select("_id")
+    .lean();
   if (!user) return <StatusMessage messageKey="dashboard.userNotFound" />;
 
   const filter = { userId: user._id };

@@ -38,7 +38,7 @@ export async function GET(req) {
     await connectDB();
     const user = await User.findOne({ email: session.user.email }).select(
       "_id role",
-    );
+    ).lean();
     if (!user) {
       return NextResponse.json(
         { error: "api.userMissing" },

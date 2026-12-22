@@ -5,7 +5,7 @@ import TextInput from "../module/TextInput";
 import RadioList from "../module/RadioList";
 import TextList from "../module/TextList";
 import CustomDatePicker from "../module/CustomDatePicker";
-import toast, { Toaster } from "react-hot-toast";
+import toast from "react-hot-toast";
 import Loader from "../module/Loader";
 import { useRouter } from "next/navigation";
 import { useLanguage } from "@/i18n/LanguageContext";
@@ -335,7 +335,6 @@ function AddProfilePage({ data }) {
           <Button type="submit" size="lg" className="h-auto w-full rounded-xl px-5 py-3.5 font-bold transition hover:opacity-90 sm:w-auto">{t("form.submit")}</Button>
         )}
       </form>
-      <Toaster />
     </Card>
   );
 }

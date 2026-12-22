@@ -17,10 +17,15 @@ async function Edit({ params }) {
   const session = await getServerSession(authOptions);
   if (!session) redirect("/signin");
 
-  const user = await User.findOne({ email: session.user.email }).select("_id");
+  const user = await User.findOne({ email: session.user.email })
+    .select("_id")
+    .lean();
   if (!user) notFound();
 
-  const profile = await Profile.findOne({ _id: profileId, userId: user._id });
+  const profile = await Profile.findOne({
+    _id: profileId,
+    userId: user._id,
+  }).lean();
   if (!profile) notFound();
   if (!canOwnerEditListing(profile)) {
     redirect(`/buy-residential/${profile._id}`);

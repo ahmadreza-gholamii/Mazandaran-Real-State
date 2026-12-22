@@ -14,7 +14,9 @@ export async function GET() {
     }
 
     await connectDB();
-    const user = await User.findOne({ email: session.user.email }).select("role");
+    const user = await User.findOne({ email: session.user.email })
+      .select("role")
+      .lean();
     if (!user || user.role !== "ADMIN") {
       return NextResponse.json({ count: 0 });
     }

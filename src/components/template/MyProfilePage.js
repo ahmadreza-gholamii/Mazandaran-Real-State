@@ -3,7 +3,6 @@
 import DashboardCard from "../module/DashboardCard";
 import Link from "next/link";
 import { useLanguage } from "@/i18n/LanguageContext";
-import { Toaster } from "react-hot-toast";
 import { EmptyState } from "@/components/ui/empty-state";
 
 function MyProfilePage({
@@ -50,7 +49,6 @@ function MyProfilePage({
           />
         ))}
       </div>
-      <Toaster />
     </div>
   );
 }

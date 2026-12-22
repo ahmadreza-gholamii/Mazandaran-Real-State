@@ -5,6 +5,13 @@ import connectDB from "@/utils/connectDB";
 import { verifyPassword } from "@/utils/auth";
 import { isValidEmail } from "@/utils/validation";
 import { isSessionVersionValid } from "@/utils/passwordRecovery.mjs";
+import PasswordResetRateLimit from "@/models/PasswordResetRateLimit";
+import {
+  AUTH_LOGIN_LIMIT,
+  consumeFixedWindow,
+  getAuthRateLimitKey,
+  getClientAddress,
+} from "@/utils/passwordResetRateLimit.mjs";
 import mongoose from "mongoose";
 
 export const authOptions = {
@@ -12,7 +19,7 @@ export const authOptions = {
   session: { strategy: "jwt" },
   providers: [
     CredentialsProvider({
-      async authorize(credentials) {
+      async authorize(credentials, req) {
         const email =
           typeof credentials?.email === "string"
             ? credentials.email.trim().toLowerCase()
@@ -34,7 +41,19 @@ export const authOptions = {
           throw new Error("common.serverError");
         }
 
-        const user = await User.findOne({ email });
+        const allowed = await consumeFixedWindow({
+          keyHash: getAuthRateLimitKey(
+            "login",
+            getClientAddress(req?.headers),
+            process.env.NEXTAUTH_SECRET,
+            email,
+          ),
+          limit: AUTH_LOGIN_LIMIT,
+          RateLimitModel: PasswordResetRateLimit,
+        });
+        if (!allowed) throw new Error("auth.signinError");
+
+        const user = await User.findOne({ email }).lean();
 
         if (!user) throw new Error("auth.signinError");
 
@@ -63,11 +82,11 @@ export const authOptions = {
         token.sub && mongoose.Types.ObjectId.isValid(token.sub)
           ? await User.findById(token.sub).select(
               "email sessionVersion passwordChangedAt",
-            )
+            ).lean()
           : typeof token.email === "string"
             ? await User.findOne({ email: token.email }).select(
                 "email sessionVersion passwordChangedAt",
-              )
+              ).lean()
             : null;
 
       if (!currentUser) {

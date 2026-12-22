@@ -4,7 +4,7 @@ import { signIn } from "next-auth/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import toast, { Toaster } from "react-hot-toast";
+import toast from "react-hot-toast";
 import Loader from "../module/Loader";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { isValidEmail } from "@/utils/validation";
@@ -100,7 +100,6 @@ function SignInPage() {
         {t("auth.noAccount")}{" "}
         <Link className="font-bold text-primary hover:underline" href="/signup">{t("auth.signup")}</Link>
       </p>
-      <Toaster />
     </Card>
   );
 }

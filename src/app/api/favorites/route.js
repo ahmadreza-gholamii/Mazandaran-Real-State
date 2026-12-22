@@ -5,6 +5,7 @@ import connectDB from "@/utils/connectDB";
 import { getServerSession } from "next-auth";
 import { NextResponse } from "next/server";
 import { PUBLIC_CITY_VALUES } from "@/constants/listingOptions.mjs";
+import { getPublicListingFilter } from "@/utils/listingStatus.mjs";
 
 export async function GET() {
   try {
@@ -24,11 +25,12 @@ export async function GET() {
       return NextResponse.json({ error: "api.userMissing" }, { status: 404 });
     }
 
-    const profiles = await Profile.find({
-      _id: { $in: user.favorites || [] },
-      published: true,
-      city: { $in: PUBLIC_CITY_VALUES },
-    })
+    const profiles = await Profile.find(
+      getPublicListingFilter({
+        _id: { $in: user.favorites || [] },
+        city: { $in: PUBLIC_CITY_VALUES },
+      }),
+    )
       .select("_id")
       .lean();
 

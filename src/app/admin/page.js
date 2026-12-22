@@ -10,6 +10,7 @@ import { PUBLIC_CITY_VALUES } from "@/constants/listingOptions.mjs";
 
 export const metadata = {
   title: "Admin | مدیریت خانه‌یار",
+  robots: { index: false, follow: false },
 };
 
 async function page() {
@@ -18,7 +19,7 @@ async function page() {
   const session = await getServerSession(authOptions);
   if (!session) redirect("/signin");
 
-  const user = await User.findOne({ email: session.user.email });
+  const user = await User.findOne({ email: session.user.email }).lean();
   if (!user || user.role !== "ADMIN") redirect("/signin");
 
   const profiles = await Profile.find({
@@ -28,7 +29,9 @@ async function page() {
       { status: "draft" },
       { status: { $exists: false }, published: false },
     ],
-  }).sort({ createdAt: 1 });
+  })
+    .sort({ createdAt: 1 })
+    .lean();
 
   return (
     <DashboardSidebar role={user.role} email={user.email}>

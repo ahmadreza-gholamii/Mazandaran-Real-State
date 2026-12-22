@@ -21,6 +21,7 @@ import {
   LISTING_ANALYTICS_EVENT_LIMIT,
 } from "@/utils/listingAnalyticsRateLimit.mjs";
 import { PUBLIC_CITY_VALUES } from "@/constants/listingOptions.mjs";
+import { getPublicListingFilter } from "@/utils/listingStatus.mjs";
 import { getServerSession } from "next-auth";
 import mongoose from "mongoose";
 import { NextResponse } from "next/server";
@@ -97,11 +98,14 @@ export async function POST(req) {
         { status: 429, ...noStore },
       );
     }
-    const profile = await Profile.findOne({
-      _id: input.listingId,
-      published: true,
-      city: { $in: PUBLIC_CITY_VALUES },
-    }).select("_id userId");
+    const profile = await Profile.findOne(
+      getPublicListingFilter({
+        _id: input.listingId,
+        city: { $in: PUBLIC_CITY_VALUES },
+      }),
+    )
+      .select("_id userId")
+      .lean();
     if (!profile) {
       return NextResponse.json(
         { error: "api.listingMissing" },
@@ -113,7 +117,7 @@ export async function POST(req) {
     if (session?.user?.email) {
       const user = await User.findOne({ email: session.user.email }).select(
         "_id role",
-      );
+      ).lean();
       if (user && shouldExcludeAnalyticsViewer(user, profile.userId)) {
         return NextResponse.json(
           { recorded: false },
@@ -135,7 +139,7 @@ export async function POST(req) {
           ListingAnalyticsEvent.create([event], { session: dbSession }),
         incrementListingView: async (listingId) => {
           const update = await Profile.updateOne(
-            { _id: listingId, published: true },
+            getPublicListingFilter({ _id: listingId }),
             { $inc: { views: 1 } },
             { session: dbSession },
           );
@@ -153,9 +157,12 @@ export async function POST(req) {
       { status: result.status === "duplicate" ? 200 : 202, ...noStore },
     );
   } catch (error) {
-    console.error("Listing analytics event could not be recorded.", {
-      name: error instanceof Error ? error.name : "UnknownError",
-    });
+    const errorName = error instanceof Error ? error.name : "UnknownError";
+    const errorCode = Number.isInteger(error?.code) ? error.code : "no-code";
+    console.error(
+      "Listing analytics event could not be recorded.",
+      `${errorName} (${errorCode})`,
+    );
     return NextResponse.json(
       { error: "common.serverError" },
       { status: 500, ...noStore },

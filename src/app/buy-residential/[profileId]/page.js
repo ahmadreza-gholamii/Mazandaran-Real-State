@@ -5,26 +5,36 @@ import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import connectDB from "@/utils/connectDB";
 import { notFound } from "next/navigation";
 import { isValidProfileId } from "@/utils/profileValidation";
+import { isListingOwner } from "@/utils/listingAuthorization.mjs";
 import { getServerSession } from "next-auth";
 import { PUBLIC_CITY_VALUES } from "@/constants/listingOptions.mjs";
-import { canOwnerEditListing, getListingStatus } from "@/utils/listingStatus.mjs";
+import {
+  canOwnerEditListing,
+  getListingStatus,
+  getPublicListingFilter,
+  isPubliclyPublishedListing,
+} from "@/utils/listingStatus.mjs";
 import { getServerLanguage } from "@/i18n/serverLanguage";
 import { translate } from "@/i18n/translate";
 import { getSiteUrl } from "@/utils/siteUrl";
+import { getRelatedListings } from "@/utils/listingRecommendations.server";
+import { canSubmitListingReport } from "@/utils/listingReports.mjs";
 
 async function ProfileDetails({ params }) {
   const { profileId } = await params;
   if (!isValidProfileId(profileId)) notFound();
   await connectDB();
-  const profile = await Profile.findById(profileId);
+  const profile = await Profile.findById(profileId).lean();
   if (!profile) notFound();
 
   const session = await getServerSession(authOptions);
   let isOwner = false;
   const user = session?.user?.email
-    ? await User.findOne({ email: session.user.email }).select("_id role")
+    ? await User.findOne({ email: session.user.email })
+        .select("_id role")
+        .lean()
     : null;
-  if (user) isOwner = user._id.equals(profile.userId);
+  if (user) isOwner = isListingOwner(user._id, profile.userId);
 
   if (!profile.published) {
     if (
@@ -34,31 +44,23 @@ async function ProfileDetails({ params }) {
       notFound();
     }
   }
+  if (
+    profile.published &&
+    !isPubliclyPublishedListing(profile) &&
+    (!user || (!isOwner && user.role !== "ADMIN"))
+  ) {
+    notFound();
+  }
   if (profile.published && !PUBLIC_CITY_VALUES.includes(profile.city)) notFound();
 
-  const relatedFilter = {
-    _id: { $ne: profile._id },
-    published: true,
-    category: profile.category,
-    city: { $in: PUBLIC_CITY_VALUES },
-  };
-  if ((profile.transactionType || "sale") === "sale") {
-    relatedFilter.$or = [
-      { transactionType: "sale" },
-      { transactionType: { $exists: false } },
-    ];
-  } else {
-    relatedFilter.transactionType = profile.transactionType;
-  }
-  const relatedProfiles = await Profile.find(relatedFilter)
-    .select("-userId -images.publicId -coordinates")
-    .sort({ createdAt: -1 })
-    .limit(4)
-    .lean();
-  const profileData = profile.toObject();
+  const relatedProfiles = isPubliclyPublishedListing(profile)
+    ? await getRelatedListings(profile)
+    : [];
+  const profileData = { ...profile };
   const listingStatus = getListingStatus(profile);
   delete profileData.userId;
   delete profileData.coordinates;
+  delete profileData.reviewReason;
   if (!user) delete profileData.phone;
   profileData.images = (profileData.images || []).map(({ url }) => ({ url }));
   const relatedData = relatedProfiles;
@@ -72,6 +74,11 @@ async function ProfileDetails({ params }) {
       isOwner={isOwner}
       canViewContact={Boolean(user)}
       canEdit={isOwner && canOwnerEditListing({ ...profileData, status: listingStatus })}
+      canReport={canSubmitListingReport(user, profile)}
+      showReport={Boolean(
+        profile.published && (!user || canSubmitListingReport(user, profile)),
+      )}
+      isAuthenticated={Boolean(user)}
     />
   );
 }
@@ -89,12 +96,14 @@ export const generateMetadata = async ({ params }) => {
     };
   }
   await connectDB();
-  const profile = await Profile.findOne({
-    _id: profileId,
-    published: true,
-    city: { $in: PUBLIC_CITY_VALUES },
-  })
-    .select("-userId");
+  const profile = await Profile.findOne(
+    getPublicListingFilter({
+      _id: profileId,
+      city: { $in: PUBLIC_CITY_VALUES },
+    }),
+  )
+    .select("-userId")
+    .lean();
   if (!profile) {
     return {
       title: "Property not found | ملک پیدا نشد",

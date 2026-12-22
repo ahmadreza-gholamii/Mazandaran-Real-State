@@ -3,6 +3,13 @@ import connectDB from "@/utils/connectDB";
 import { NextResponse } from "next/server";
 import { hashPassword } from "@/utils/auth";
 import { isValidEmail } from "@/utils/validation";
+import PasswordResetRateLimit from "@/models/PasswordResetRateLimit";
+import {
+  AUTH_SIGNUP_LIMIT,
+  consumeFixedWindow,
+  getAuthRateLimitKey,
+  getClientAddress,
+} from "@/utils/passwordResetRateLimit.mjs";
 
 export async function POST(req) {
   try {
@@ -44,7 +51,23 @@ export async function POST(req) {
         { status: 422 },
       );
 
-    const exitingUser = await User.findOne({ email });
+    const allowed = await consumeFixedWindow({
+      keyHash: getAuthRateLimitKey(
+        "signup",
+        getClientAddress(req.headers),
+        process.env.NEXTAUTH_SECRET,
+      ),
+      limit: AUTH_SIGNUP_LIMIT,
+      RateLimitModel: PasswordResetRateLimit,
+    });
+    if (!allowed) {
+      return NextResponse.json(
+        { error: "auth.signupError" },
+        { status: 429 },
+      );
+    }
+
+    const exitingUser = await User.findOne({ email }).select("_id").lean();
 
     if (exitingUser) {
       return NextResponse.json(

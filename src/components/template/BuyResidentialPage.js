@@ -18,6 +18,7 @@ import { Card as UICard } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FormField } from "@/components/ui/form-field";
 import { Label } from "@/components/ui/label";
+import SaveCurrentSearch from "@/components/module/SaveCurrentSearch";
 import {
   Accordion,
   AccordionContent,
@@ -28,8 +29,13 @@ import {
 function getPageHref(searchParams, page) {
   const params = new URLSearchParams();
   for (const [key, rawValue] of Object.entries(searchParams)) {
-    const value = Array.isArray(rawValue) ? rawValue[0] : rawValue;
-    if (value) params.set(key, String(value));
+    if (Array.isArray(rawValue)) {
+      for (const value of rawValue) {
+        if (value) params.append(key, String(value));
+      }
+    } else if (rawValue) {
+      params.set(key, String(rawValue));
+    }
   }
   params.set("page", String(page));
   return `/buy-residential?${params.toString()}`;
@@ -53,6 +59,9 @@ function BuyResidentialPage({
       "minArea",
       "maxArea",
       "minBedrooms",
+      "neighborhood",
+      "hasParking",
+      "hasElevator",
       "q",
       "sort",
     ].map((key) => {
@@ -63,6 +72,11 @@ function BuyResidentialPage({
   const firstItem = pagination?.total
     ? (pagination.page - 1) * pagination.limit + 1
     : 0;
+  const searchAmenities = Array.isArray(searchParams.amenity)
+    ? searchParams.amenity
+    : searchParams.amenity
+      ? [searchParams.amenity]
+      : [];
   const lastItem = pagination
     ? Math.min(pagination.page * pagination.limit, pagination.total)
     : 0;
@@ -84,6 +98,35 @@ function BuyResidentialPage({
           className="mb-6 grid gap-3"
         >
           {category && <input type="hidden" name="category" value={category} />}
+          {initialFilters.neighborhood && (
+            <input
+              type="hidden"
+              name="neighborhood"
+              value={initialFilters.neighborhood}
+            />
+          )}
+          {initialFilters.hasParking && (
+            <input
+              type="hidden"
+              name="hasParking"
+              value={initialFilters.hasParking}
+            />
+          )}
+          {initialFilters.hasElevator && (
+            <input
+              type="hidden"
+              name="hasElevator"
+              value={initialFilters.hasElevator}
+            />
+          )}
+          {searchAmenities.map((amenity) => (
+            <input
+              key={amenity}
+              type="hidden"
+              name="amenity"
+              value={amenity}
+            />
+          ))}
           <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_230px]">
             <FormField
               className="min-w-0"
@@ -191,6 +234,11 @@ function BuyResidentialPage({
             </AccordionItem>
           </Accordion>
         </form>
+
+        <SaveCurrentSearch
+          category={category}
+          filters={{ ...initialFilters, amenities: searchAmenities }}
+        />
 
         {error && (
           <EmptyState

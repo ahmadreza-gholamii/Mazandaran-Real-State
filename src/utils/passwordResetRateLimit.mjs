@@ -3,6 +3,15 @@ import { PASSWORD_RESET_RATE_WINDOW_MS } from "./passwordRecovery.mjs";
 
 export const PASSWORD_RESET_EMAIL_LIMIT = 5;
 export const PASSWORD_RESET_IP_LIMIT = 20;
+export const AUTH_LOGIN_LIMIT = 10;
+export const AUTH_SIGNUP_LIMIT = 10;
+
+function readHeader(headers, name) {
+  if (typeof headers?.get === "function") return headers.get(name);
+  const value = headers?.[name] ?? headers?.[name.toLowerCase()];
+  if (Array.isArray(value)) return value.join(",");
+  return typeof value === "string" ? value : "";
+}
 
 export function hashRateLimitKey(value, secret) {
   if (typeof value !== "string" || !value || !secret) {
@@ -11,13 +20,24 @@ export function hashRateLimitKey(value, secret) {
   return createHmac("sha256", secret).update(value).digest("hex");
 }
 
+export function getAuthRateLimitKey(action, address, secret, email = "") {
+  if (!["login", "signup"].includes(action) || !address) {
+    throw new Error("A supported authentication action and client address are required.");
+  }
+  const identity =
+    action === "login"
+      ? `${String(email).trim().toLowerCase()}:${address}`
+      : address;
+  return hashRateLimitKey(`auth:${action}:${identity}`, secret);
+}
+
 export function getClientAddress(headers) {
   const platformAddress =
-    headers.get("x-vercel-forwarded-for") ||
-    headers.get("x-nf-client-connection-ip") ||
-    headers.get("cf-connecting-ip");
-  const forwardedFor = headers.get("x-forwarded-for");
-  const realIp = headers.get("x-real-ip");
+    readHeader(headers, "x-vercel-forwarded-for") ||
+    readHeader(headers, "x-nf-client-connection-ip") ||
+    readHeader(headers, "cf-connecting-ip");
+  const forwardedFor = readHeader(headers, "x-forwarded-for");
+  const realIp = readHeader(headers, "x-real-ip");
   return (
     platformAddress?.split(",")[0]?.trim() ||
     realIp?.trim() ||

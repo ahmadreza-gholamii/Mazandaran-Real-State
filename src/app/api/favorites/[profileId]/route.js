@@ -6,6 +6,7 @@ import { isValidProfileId } from "@/utils/profileValidation";
 import { getServerSession } from "next-auth";
 import { NextResponse } from "next/server";
 import { PUBLIC_CITY_VALUES } from "@/constants/listingOptions.mjs";
+import { getPublicListingFilter } from "@/utils/listingStatus.mjs";
 
 async function updateFavorite(context, shouldFavorite) {
   try {
@@ -23,17 +24,20 @@ async function updateFavorite(context, shouldFavorite) {
     }
 
     await connectDB();
-    const user = await User.findOne({ email: session.user.email }).select("_id");
+    const user = await User.findOne({ email: session.user.email })
+      .select("_id")
+      .lean();
     if (!user) {
       return NextResponse.json({ error: "api.userMissing" }, { status: 404 });
     }
 
     if (shouldFavorite) {
-      const profile = await Profile.findOne({
-        _id: profileId,
-        published: true,
-        city: { $in: PUBLIC_CITY_VALUES },
-      }).select("_id");
+      const profile = await Profile.findOne(
+        getPublicListingFilter({
+          _id: profileId,
+          city: { $in: PUBLIC_CITY_VALUES },
+        }),
+      ).select("_id").lean();
       if (!profile) {
         return NextResponse.json(
           { error: "api.listingMissing" },

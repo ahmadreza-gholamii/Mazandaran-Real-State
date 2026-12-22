@@ -6,11 +6,35 @@ import {
   getOwnerEditableFilter,
   getOwnerStatusFilter,
   getPendingReviewFilter,
+  getPublicListingFilter,
+  isPubliclyPublishedListing,
   getResubmissionFields,
   getListingStatus,
   validateOwnerStatusChange,
   validateReviewDecision,
 } from "../src/utils/listingStatus.mjs";
+
+test("public listing filters and guards exclude terminal or inconsistent states", () => {
+  assert.deepEqual(
+    getPublicListingFilter({ city: "sari" }),
+    {
+      city: "sari",
+      published: true,
+      status: { $in: ["published", null] },
+    },
+  );
+  assert.equal(isPubliclyPublishedListing({ published: true }), true);
+  assert.equal(
+    isPubliclyPublishedListing({ published: true, status: "published" }),
+    true,
+  );
+  for (const status of ["sold", "expired", "rejected", "pending_review", ""]) {
+    assert.equal(
+      isPubliclyPublishedListing({ published: true, status }),
+      false,
+    );
+  }
+});
 
 test("resolves legacy listing status from the published flag", () => {
   assert.equal(LISTING_STATUSES.includes("draft"), false);

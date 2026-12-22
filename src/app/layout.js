@@ -6,7 +6,7 @@ import { LanguageProvider } from "@/i18n/LanguageContext";
 import { FavoritesProvider } from "@/components/module/FavoritesContext";
 import { LocalizedDirectionProvider } from "@/components/providers/localized-direction-provider";
 import { ThemeProvider } from "@/components/providers/theme-provider";
-import { Toaster } from "@/components/ui/sonner";
+import ToastViewport from "@/components/module/ToastViewport";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { getServerLanguage } from "@/i18n/serverLanguage";
 import { getSiteUrl } from "@/utils/siteUrl";
@@ -25,10 +25,12 @@ export async function generateMetadata() {
     applicationName: brandName,
     robots: { index: true, follow: true },
     openGraph: {
+      url: getSiteUrl().toString(),
       siteName: brandName,
       locale: language === "fa" ? "fa_IR" : "en_US",
       type: "website",
     },
+    twitter: { card: "summary" },
     icons: { icon: "/favicon.ico" },
   };
 }
@@ -55,7 +57,7 @@ export default async function RootLayout({ children }) {
                 <NextAuthProvider>
                   <FavoritesProvider>
                     <Layout>{children}</Layout>
-                    <Toaster />
+                    <ToastViewport />
                   </FavoritesProvider>
                 </NextAuthProvider>
               </TooltipProvider>

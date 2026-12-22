@@ -40,6 +40,7 @@ function DashboardCard({ data }) {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "common.serverError");
       toast.success(t(result.message));
+      if (result.matchingWarning) toast.error(t(result.matchingWarning));
       router.refresh();
     } catch (error) {
       toast.error(t(error.message || "common.serverError"));

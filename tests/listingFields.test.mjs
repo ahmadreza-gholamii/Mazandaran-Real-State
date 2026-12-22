@@ -73,6 +73,8 @@ test("parses search filters and queries rent by monthly rent", () => {
   );
   assert.equal(parsed.error, undefined);
   const filter = buildListingFilter(parsed.data);
+  assert.deepEqual(filter.status, { $in: ["published", null] });
+  assert.equal(filter.published, true);
   assert.deepEqual(filter.city, { $in: ["babol"] });
   assert.deepEqual(filter.monthlyRent, { $gte: 20000, $lte: 50000 });
   assert.deepEqual(filter.area, { $gte: 80 });

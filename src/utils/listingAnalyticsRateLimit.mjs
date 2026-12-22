@@ -4,6 +4,7 @@ import {
 } from "./passwordResetRateLimit.mjs";
 
 export const LISTING_ANALYTICS_EVENT_LIMIT = 120;
+export const LEAD_CONTACT_EVENT_LIMIT = 40;
 
 export function getAnalyticsClientAddress(headers) {
   const platformAddress =

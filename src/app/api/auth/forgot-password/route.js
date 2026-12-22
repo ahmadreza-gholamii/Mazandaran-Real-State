@@ -59,7 +59,9 @@ export async function POST(req) {
       );
     }
 
-    const user = await User.findOne({ email }).select("_id email fullName");
+    const user = await User.findOne({ email })
+      .select("_id email fullName")
+      .lean();
     const now = new Date();
     await requestPasswordReset({
       user,

@@ -2,16 +2,24 @@ import HomePage from "@/components/template/HomePage";
 import { getServerLanguage } from "@/i18n/serverLanguage";
 import { translate } from "@/i18n/translate";
 import { getPublicListings } from "@/utils/publicListings";
+import { getSiteUrl } from "@/utils/siteUrl";
 
 export async function generateMetadata() {
   const language = await getServerLanguage();
   return {
     title: translate(language, "home.heroTitle"),
     description: translate(language, "home.heroDescription"),
+    alternates: { canonical: "/" },
     openGraph: {
       title: translate(language, "home.heroTitle"),
       description: translate(language, "home.heroDescription"),
       type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: translate(language, "home.heroTitle"),
+      description: translate(language, "home.heroDescription"),
+      images: [new URL("/images/hero-home.jpg", getSiteUrl()).toString()],
     },
   };
 }

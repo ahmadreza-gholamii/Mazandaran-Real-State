@@ -44,24 +44,27 @@ export async function generateMetadata(props) {
   ].filter(Boolean);
   const title = titleParts.join(" | ");
   const description = translate(language, "home.heroDescription");
-  const hasUnboundedFilters = [
-    "q",
-    "minPrice",
-    "maxPrice",
-    "minArea",
-    "maxArea",
-    "minBedrooms",
-  ].some((key) => getValue(params, key));
+  const indexableParams = new Set([
+    "category",
+    "city",
+    "transactionType",
+    "page",
+    "sort",
+  ]);
+  const hasNonCanonicalFilters = Object.keys(params).some(
+    (key) => !indexableParams.has(key),
+  );
+  const page = getValue(params, "page");
+  const sort = getValue(params, "sort");
   const invalidPublicFilter =
     (category && !categories.includes(category)) ||
     (city && !CITY_VALUES.includes(city) && city !== "mazandaran") ||
     (transactionType && !TRANSACTION_TYPES.includes(transactionType));
   const noindex =
-    hasUnboundedFilters ||
+    hasNonCanonicalFilters ||
     invalidPublicFilter ||
-    Number(getValue(params, "page") || 1) > 1 ||
-    (Boolean(getValue(params, "sort")) &&
-      getValue(params, "sort") !== "createdAt_desc");
+    (Boolean(page) && Number(page) !== 1) ||
+    (Boolean(sort) && sort !== "createdAt_desc");
 
   return {
     title,

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import toast, { Toaster } from "react-hot-toast";
+import toast from "react-hot-toast";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { isValidEmail } from "@/utils/validation";
 import { Button } from "@/components/ui/button";
@@ -103,7 +103,6 @@ function ForgotPasswordPage() {
           {t("auth.backToSignIn")}
         </Link>
       </p>
-      <Toaster />
     </Card>
   );
 }

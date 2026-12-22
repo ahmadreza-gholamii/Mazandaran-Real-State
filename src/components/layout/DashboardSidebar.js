@@ -4,7 +4,15 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import LogoutButton from "../module/LogoutButton";
 import { CgProfile } from "react-icons/cg";
-import { FiClock, FiGrid, FiHeart, FiList, FiPlusCircle } from "react-icons/fi";
+import {
+  FiClock,
+  FiGrid,
+  FiHeart,
+  FiList,
+  FiPlusCircle,
+  FiSearch,
+  FiUsers,
+} from "react-icons/fi";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { Card } from "@/components/ui/card";
 
@@ -14,6 +22,8 @@ function DashboardSidebar({ children, role, email }) {
   const navItems = [
     { href: "/dashboard", label: t("dashboard.account"), icon: <FiGrid /> },
     { href: "/dashboard/my-profile", label: t("dashboard.myListings"), icon: <FiList /> },
+    { href: "/dashboard/leads", label: t("leads.nav"), icon: <FiUsers /> },
+    { href: "/dashboard/preferences", label: t("savedSearches.nav"), icon: <FiSearch /> },
     { href: "/dashboard/favorites", label: t("favorites.title"), icon: <FiHeart /> },
     { href: "/dashboard/add", label: t("dashboard.addListing"), icon: <FiPlusCircle /> },
     ...(role === "ADMIN"

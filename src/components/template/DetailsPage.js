@@ -12,13 +12,14 @@ import FavoriteButton from "@/components/module/FavoriteButton";
 import Card from "@/components/module/Card";
 import Link from "next/link";
 import DeleteListingButton from "@/components/module/DeleteListingButton";
-import ToastViewport from "@/components/module/ToastViewport";
 import TransactionBadge from "@/components/module/TransactionBadge";
 import { getSiteUrl } from "@/utils/siteUrl";
 import { containsPersianText } from "@/utils/textFormatting.mjs";
 import { Card as UICard } from "@/components/ui/card";
 import ListingContactActions from "@/components/module/ListingContactActions";
 import ListingViewTracker from "@/components/module/ListingViewTracker";
+import ReportListingButton from "@/components/module/ReportListingButton";
+import { EmptyState } from "@/components/ui/empty-state";
 
 function DetailsPage({
   profile,
@@ -27,6 +28,9 @@ function DetailsPage({
   isOwner = false,
   canViewContact = false,
   canEdit = isOwner,
+  canReport = false,
+  showReport = false,
+  isAuthenticated = false,
 }) {
   const {
     _id,
@@ -252,6 +256,12 @@ function DetailsPage({
             </p>
           </div>
           <ShareButton />
+          <ReportListingButton
+            canReport={canReport}
+            isAuthenticated={isAuthenticated}
+            listingId={_id}
+            showReport={showReport}
+          />
           {!canViewContact && (
             <Link
               className="mt-4 flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-extrabold text-primary-foreground shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
@@ -262,21 +272,39 @@ function DetailsPage({
           )}
         </UICard>
       </div>
-      {relatedProfiles.length > 0 && (
+      {profile.published && (
         <section>
           <h2 className="mb-5 text-2xl font-black">{t("details.related")}</h2>
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {relatedProfiles.map((relatedProfile) => (
-              <Card
-                key={relatedProfile._id}
-                data={relatedProfile}
-                language={language}
-              />
-            ))}
-          </div>
+          {relatedProfiles.length ? (
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              {relatedProfiles.map((relatedProfile) => (
+                <article className="space-y-2" key={relatedProfile._id}>
+                  <Card
+                    data={relatedProfile}
+                    language={language}
+                  />
+                  <ul className="flex flex-wrap gap-1.5 px-1">
+                    {relatedProfile.reasons.map((reason) => (
+                      <li
+                        className="rounded-full bg-accent px-2.5 py-1 text-xs font-semibold text-primary"
+                        key={reason}
+                      >
+                        {t(reason)}
+                      </li>
+                    ))}
+                  </ul>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <EmptyState
+              className="rounded-2xl border border-dashed border-border bg-surface p-8"
+              description={t("details.relatedEmpty")}
+              title={t("details.relatedEmptyTitle")}
+            />
+          )}
         </section>
       )}
-      <ToastViewport />
     </div>
   );
 }

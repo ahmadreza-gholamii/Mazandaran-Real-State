@@ -13,6 +13,8 @@ import {
   validatePasswordConfirmation,
 } from "../src/utils/passwordRecovery.mjs";
 import {
+  getAuthRateLimitKey,
+  getClientAddress,
   consumeFixedWindow,
   hashRateLimitKey,
   isPasswordResetRequestAllowed,
@@ -220,6 +222,18 @@ test("hashes rate-limit identifiers and applies persistent counters to email and
   assert.notEqual(
     hashRateLimitKey("person@example.com", "secret"),
     "person@example.com",
+  );
+  assert.notEqual(
+    getAuthRateLimitKey("login", "203.0.113.8", "secret", "person@example.com"),
+    getAuthRateLimitKey("login", "203.0.113.8", "secret", "other@example.com"),
+  );
+  assert.notEqual(
+    getAuthRateLimitKey("signup", "203.0.113.8", "secret"),
+    "203.0.113.8",
+  );
+  assert.equal(
+    getClientAddress({ "x-forwarded-for": "203.0.113.8, 10.0.0.2" }),
+    "203.0.113.8",
   );
   const counts = new Map();
   const RateLimitModel = {

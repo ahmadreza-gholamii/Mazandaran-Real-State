@@ -4,12 +4,73 @@ KhanehYar is a Next.js property-listing application. Users can create and manage
 listings, browse published properties, and administrators can review and publish
 submitted listings.
 
+Signed-in visitors who reveal a listing phone number or click its call link
+create one private lead per listing and account. Listing owners manage lead
+status, priority, notes, and follow-ups at `/dashboard/leads`; administrators
+can inspect leads in a read-only view. Lead contact details come from the
+visitor's account and are not independently verified. Anonymous contact
+events are not saved as CRM leads.
+
+Published listing pages show up to four explainable related listings, ranked
+by transaction type, property type, city/neighborhood, price, area, and features.
+Users can report a public listing while signed in; duplicate reports per
+reporter/listing are blocked, submissions are rate-limited, and administrators
+review reports at `/admin`. Reports never automatically unpublish a listing,
+and reporter identities are not exposed in public views.
+
+## Features
+
+- Email/password registration and sign-in, role-gated admin tools, and secure
+  password recovery with one-time, expiring reset links.
+- Listing creation and editing with server-side validation, signed Cloudinary
+  uploads, review/return/rejection, publication, sold, expired, and republish
+  workflows.
+- Public listing search, filters, favorites, listing detail pages, and
+  published-only related recommendations.
+- Privacy-conscious listing view/contact analytics, owner dashboards, and
+  platform-level admin analytics.
+- Saved searches with listing-match previews, plus an owner-only lead workflow
+  for signed-in contact actions.
+- Private listing reports with duplicate prevention and admin review history.
+- Persian/English UI, RTL/LTR direction, light/dark themes, and
+  `react-hot-toast` notifications.
+
+## Architecture and stack
+
+- Next.js App Router with server-rendered route pages and Route Handlers.
+- React and JavaScript; Tailwind CSS v4 with local shadcn/Radix-based UI
+  components.
+- MongoDB and Mongoose models separated by domain under `src/models`.
+- NextAuth Credentials with JWT sessions; password hashing uses `bcryptjs`.
+- Server-side Cloudinary uploads and Resend email delivery.
+- Shared validation, authorization, workflow, and query logic lives in
+  `src/utils`; focused tests use Node's built-in test runner.
+
 ## Requirements
 
 - Node.js 20.18.1 or newer
 - npm
 - A MongoDB replica set (for example, MongoDB Atlas; moderation and audit
   writes use transactions)
+
+## Environment variables
+
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `MONGO_URL` | Yes | MongoDB connection string; use a replica set for transactional workflows. |
+| `NEXTAUTH_SECRET` | Yes | NextAuth JWT signing and keyed visitor/rate-limit identifiers. |
+| `NEXTAUTH_URL` | Yes in deployment | Public application origin used by NextAuth. |
+| `NEXT_PUBLIC_SITE_URL` | Yes in deployment | Canonical HTTPS site origin for SEO and password reset links. |
+| `CLOUDINARY_CLOUD_NAME` | For image uploads | Cloudinary cloud identifier. |
+| `CLOUDINARY_API_KEY` | For image uploads | Server-side Cloudinary API key. |
+| `CLOUDINARY_API_SECRET` | For image uploads | Server-only Cloudinary API secret. |
+| `RESEND_API_KEY` | For email | Server-only Resend API key. |
+| `EMAIL_FROM` | For email | Sender address on a verified Resend domain. |
+| `VERCEL_URL` | Optional | Used as a site-origin fallback on Vercel. |
+
+Use `.env.example` as the variable-name reference. Keep private credentials in
+the local environment or deployment secret manager; never prefix secrets with
+`NEXT_PUBLIC_` or commit their values.
 
 ## Local setup
 
@@ -51,7 +112,13 @@ submitted listings.
    reset links are generated from this value and never from the incoming
    request host. For local development, `http://localhost:3000` is allowed.
 
-3. Start the development server:
+3. **Prepare MongoDB.** Create a database and least-privilege application user,
+   allow connections from the development/deployment environment, and use a
+   replica set (Atlas provides one) for moderation and password-reset
+   transactions. Mongoose schemas declare the unique, query, and TTL indexes;
+   verify those indexes exist in the target database before production traffic.
+
+4. Start the development server:
 
    ```bash
    npm run dev
@@ -83,6 +150,14 @@ npm run lint
 npm run build
 npm start
 ```
+
+## Screenshots and live demo
+
+- **Live demo:** Not configured yet. Add the public deployment URL here after
+  production deployment and verify it uses the intended canonical domain.
+- **Screenshots:** No product screenshots are currently committed. Capture
+  public listing, search, and dashboard screens from a non-production test
+  account before adding them here; do not include private lead data.
 
 ## Deployment
 

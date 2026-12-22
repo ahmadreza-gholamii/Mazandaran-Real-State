@@ -79,7 +79,7 @@ export async function GET(req) {
     const page = Math.min(pageNumber, totalPages);
     const sort = sortOptions[sortKey] || sortOptions.createdAt_desc;
     const profiles = await Profile.find(filter)
-      .select("-userId -phone -images.publicId -coordinates")
+      .select("-userId -phone -images.publicId -coordinates -reviewReason")
       .sort({ ...sort, _id: sort.createdAt || sort.constructionDate })
       .skip((page - 1) * limit)
       .limit(limit)
@@ -123,7 +123,9 @@ export async function POST(req) {
       );
     }
 
-    const user = await User.findOne({ email: session.user.email }).select("_id");
+    const user = await User.findOne({ email: session.user.email })
+      .select("_id")
+      .lean();
     if (!user) {
       return NextResponse.json(
         { error: "api.userMissing" },
@@ -232,7 +234,9 @@ export async function PATCH(req) {
       );
     }
 
-    const user = await User.findOne({ email: session.user.email }).select("_id");
+    const user = await User.findOne({ email: session.user.email })
+      .select("_id")
+      .lean();
     if (!user) {
       return NextResponse.json(
         { error: "api.userMissing" },
@@ -263,7 +267,7 @@ export async function PATCH(req) {
       );
     }
 
-    const profile = await Profile.findById(input._id);
+    const profile = await Profile.findById(input._id).lean();
 
     if (!profile) {
       return NextResponse.json({ error: "api.listingMissing" }, { status: 404 });

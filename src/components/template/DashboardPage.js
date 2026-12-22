@@ -22,7 +22,7 @@ import {
 } from "react-icons/fi";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import toast, { Toaster } from "react-hot-toast";
+import toast from "react-hot-toast";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -229,7 +229,6 @@ function DashboardPage({ account }) {
         </ul>
       </section>
       {account.role !== "ADMIN" && <ListingAnalyticsPanel scope="owner" />}
-      <Toaster />
     </Card>
   );
 }

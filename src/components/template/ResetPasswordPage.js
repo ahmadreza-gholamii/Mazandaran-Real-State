@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import toast, { Toaster } from "react-hot-toast";
+import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { validateNewPassword } from "@/utils/validation";
@@ -199,7 +199,6 @@ function ResetPasswordPage({ token }) {
           </Link>
         </p>
       )}
-      <Toaster />
     </Card>
   );
 }

@@ -11,6 +11,7 @@ import {
   validateOwnerStatusChange,
 } from "@/utils/listingStatus.mjs";
 import { isListingOwner } from "@/utils/listingAuthorization.mjs";
+import { recordPublishedListingMatches } from "@/utils/savedSearchMatching.server";
 
 export async function PATCH(req, context) {
   try {
@@ -29,12 +30,14 @@ export async function PATCH(req, context) {
       );
     }
 
-    const user = await User.findOne({ email: session.user.email }).select("_id");
+    const user = await User.findOne({ email: session.user.email })
+      .select("_id")
+      .lean();
     if (!user) {
       return NextResponse.json({ error: "api.userMissing" }, { status: 404 });
     }
 
-    const profile = await Profile.findById(profileId);
+    const profile = await Profile.findById(profileId).lean();
     if (!profile) {
       return NextResponse.json({ error: "api.listingMissing" }, { status: 404 });
     }
@@ -68,10 +71,22 @@ export async function PATCH(req, context) {
         { status: 409 },
       );
     }
+    let matchingWarning;
+    if (updatedProfile.status === "published") {
+      try {
+        await recordPublishedListingMatches(updatedProfile);
+      } catch (error) {
+        console.error("Saved-search matches could not be recorded.", {
+          name: error instanceof Error ? error.name : "UnknownError",
+        });
+        matchingWarning = "savedSearches.matchingDelayed";
+      }
+    }
     return NextResponse.json(
       {
         message: `dashboard.${updatedProfile.status}`,
         status: updatedProfile.status,
+        matchingWarning,
       },
       { status: 200 },
     );

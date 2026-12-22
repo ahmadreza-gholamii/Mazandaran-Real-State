@@ -8,6 +8,7 @@ import StatusMessage from "@/components/module/StatusMessage";
 
 export const metadata = {
   title: "Dashboard | پنل کاربری خانه‌یار",
+  robots: { index: false, follow: false },
 };
 
 async function DashboardLayout({ children }) {
@@ -16,7 +17,7 @@ async function DashboardLayout({ children }) {
 
   await connectDB();
 
-  const user = await User.findOne({ email: session.user.email });
+  const user = await User.findOne({ email: session.user.email }).lean();
   if (!user) return <StatusMessage messageKey="dashboard.userError" />;
 
   return (

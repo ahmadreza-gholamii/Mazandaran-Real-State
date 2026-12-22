@@ -8,6 +8,7 @@ import { isValidProfileId } from "@/utils/profileValidation";
 import { cleanupUnusedListingImages } from "@/utils/cleanupListingImages";
 import { isListingOwner } from "@/utils/listingAuthorization.mjs";
 import ListingAnalyticsEvent from "@/models/ListingAnalyticsEvent";
+import Lead from "@/models/Lead";
 
 export async function DELETE(req, context) {
   try {
@@ -26,7 +27,9 @@ export async function DELETE(req, context) {
       );
     }
 
-    const user = await User.findOne({ email: session.user.email }).select("_id");
+    const user = await User.findOne({ email: session.user.email })
+      .select("_id")
+      .lean();
     if (!user) {
       return NextResponse.json(
         { error: "api.userMissing" },
@@ -34,7 +37,7 @@ export async function DELETE(req, context) {
       );
     }
 
-    const profile = await Profile.findById(profileId);
+    const profile = await Profile.findById(profileId).lean();
 
     if (!profile) {
       return NextResponse.json({ error: "api.listingMissing" }, { status: 404 });
@@ -59,6 +62,7 @@ export async function DELETE(req, context) {
     }
     let cleanupFailed = false;
     let analyticsCleanupFailed = false;
+    let leadCleanupFailed = false;
     try {
       await User.updateMany(
         { favorites: profileId },
@@ -77,6 +81,14 @@ export async function DELETE(req, context) {
       });
       analyticsCleanupFailed = true;
     }
+    try {
+      await Lead.deleteMany({ listingId: profile._id });
+    } catch (error) {
+      console.error("Deleted listing leads cleanup failed.", {
+        name: error instanceof Error ? error.name : "UnknownError",
+      });
+      leadCleanupFailed = true;
+    }
 
     cleanupFailed =
       (await cleanupUnusedListingImages(
@@ -91,6 +103,7 @@ export async function DELETE(req, context) {
         ...(analyticsCleanupFailed && {
           analyticsWarning: "analytics.cleanupFailed",
         }),
+        ...(leadCleanupFailed && { leadWarning: "leads.cleanupFailed" }),
       },
       { status: 200 },
     );

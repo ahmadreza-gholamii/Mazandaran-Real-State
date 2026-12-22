@@ -41,7 +41,9 @@ export async function PATCH(req) {
       { email: session.user.email },
       { $set: { fullName, phone: normalizeIranianPhone(input.phone) } },
       { new: true, runValidators: true },
-    ).select("_id");
+    )
+      .select("_id")
+      .lean();
 
     if (!user) {
       return NextResponse.json({ error: "api.userMissing" }, { status: 404 });

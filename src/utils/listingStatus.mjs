@@ -7,6 +7,23 @@ export const LISTING_STATUSES = Object.freeze([
   "expired",
 ]);
 
+export function getPublicListingFilter(criteria = {}) {
+  return {
+    ...criteria,
+    published: true,
+    status: { $in: ["published", null] },
+  };
+}
+
+export function isPubliclyPublishedListing(listing) {
+  return (
+    listing?.published === true &&
+    (listing.status === undefined ||
+      listing.status === null ||
+      listing.status === "published")
+  );
+}
+
 const ADMIN_REVIEW_STATUSES = new Set([
   "published",
   "needs_revision",

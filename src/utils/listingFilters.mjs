@@ -4,6 +4,7 @@ import {
   TRANSACTION_TYPES,
 } from "../constants/listingOptions.mjs";
 import { parseListingFilterInteger } from "./listingFields.mjs";
+import { getPublicListingFilter } from "./listingStatus.mjs";
 
 function escapeRegex(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -46,18 +47,42 @@ export function parseListingFilters(searchParams) {
   ) {
     return { error: "api.invalidFilters" };
   }
+  const neighborhood = (searchParams.get("neighborhood") || "").trim();
+  const query = (searchParams.get("q") || "").trim().slice(0, 100);
+  const requestedAmenities = searchParams.getAll("amenity");
+  if (requestedAmenities.length > 20) {
+    return { error: "api.invalidFilters" };
+  }
+  const amenities = [
+    ...new Set(requestedAmenities.map((value) => value.trim())),
+  ];
+  const hasParking = searchParams.get("hasParking");
+  const hasElevator = searchParams.get("hasElevator");
+  if (
+    neighborhood.length > 100 ||
+    amenities.some((value) => !value.trim() || value.length > 100) ||
+    (hasParking !== null && !["true", "false"].includes(hasParking)) ||
+    (hasElevator !== null && !["true", "false"].includes(hasElevator))
+  ) {
+    return { error: "api.invalidFilters" };
+  }
 
   return {
     data: {
       transactionType,
       city,
       ...ranges,
+      neighborhood,
+      amenities,
+      hasParking: hasParking === null ? null : hasParking === "true",
+      hasElevator: hasElevator === null ? null : hasElevator === "true",
+      query,
     },
   };
 }
 
 export function buildListingFilter({ category, query, ...filters }) {
-  const filter = { published: true };
+  const filter = getPublicListingFilter();
   const clauses = [];
   if (category) filter.category = category;
   filter.city = filters.city
@@ -105,6 +130,18 @@ export function buildListingFilter({ category, query, ...filters }) {
   if (Object.keys(areaRange).length > 0) filter.area = areaRange;
   if (filters.minBedrooms !== null) {
     filter.bedrooms = { $gte: filters.minBedrooms };
+  }
+  if (filters.neighborhood) {
+    filter.neighborhood = new RegExp(escapeRegex(filters.neighborhood), "i");
+  }
+  if (filters.amenities?.length) {
+    filter.amenities = { $all: filters.amenities };
+  }
+  if (filters.hasParking !== null && filters.hasParking !== undefined) {
+    filter.hasParking = { $exists: true, $eq: filters.hasParking };
+  }
+  if (filters.hasElevator !== null && filters.hasElevator !== undefined) {
+    filter.hasElevator = { $exists: true, $eq: filters.hasElevator };
   }
 
   if (query) {

@@ -4,8 +4,11 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "../api/auth/[...nextauth]/route";
 import User from "@/models/User";
 import Profile from "@/models/Profile";
-import { LISTING_STATUSES } from "@/utils/listingStatus.mjs";
 import { PUBLIC_CITY_VALUES } from "@/constants/listingOptions.mjs";
+import {
+  getPublicListingFilter,
+  LISTING_STATUSES,
+} from "@/utils/listingStatus.mjs";
 import { redirect } from "next/navigation";
 
 async function Dashboard() {
@@ -14,7 +17,7 @@ async function Dashboard() {
   if (!session) redirect("/signin");
   const user = await User.findOne({ email: session.user.email }).select(
     "email fullName phone role createdAt favorites",
-  );
+  ).lean();
   if (!user) redirect("/signin");
 
   const statusExpression = {
@@ -83,11 +86,12 @@ async function Dashboard() {
       },
       { $project: { _id: 0 } },
     ]),
-    Profile.countDocuments({
-      _id: { $in: user.favorites || [] },
-      published: true,
-      city: { $in: PUBLIC_CITY_VALUES },
-    }),
+    Profile.countDocuments(
+      getPublicListingFilter({
+        _id: { $in: user.favorites || [] },
+        city: { $in: PUBLIC_CITY_VALUES },
+      }),
+    ),
   ]);
 
   return (

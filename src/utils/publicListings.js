@@ -16,8 +16,15 @@ function toURLSearchParams(input = {}) {
   if (input instanceof URLSearchParams) return input;
   const params = new URLSearchParams();
   for (const [key, rawValue] of Object.entries(input)) {
-    const value = Array.isArray(rawValue) ? rawValue[0] : rawValue;
-    if (value !== undefined && value !== null) params.set(key, String(value));
+    if (Array.isArray(rawValue)) {
+      for (const value of rawValue) {
+        if (value !== undefined && value !== null) {
+          params.append(key, String(value));
+        }
+      }
+    } else if (rawValue !== undefined && rawValue !== null) {
+      params.set(key, String(rawValue));
+    }
   }
   return params;
 }
@@ -58,7 +65,7 @@ export async function getPublicListings(input, { defaultLimit = 9 } = {}) {
   const totalPages = Math.max(1, Math.ceil(total / limit));
   const page = Math.min(pageNumber, totalPages);
   const profiles = await Profile.find(filter)
-    .select("-userId -phone -images.publicId -coordinates")
+    .select("-userId -phone -images.publicId -coordinates -reviewReason")
     .sort({ ...sort, _id: sort.createdAt || sort.constructionDate })
     .skip((page - 1) * limit)
     .limit(limit)
