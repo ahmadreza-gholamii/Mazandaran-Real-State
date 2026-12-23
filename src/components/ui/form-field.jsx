@@ -11,6 +11,7 @@ export function FormField({
   children,
   className,
   labelClassName,
+  descriptionClassName,
 }) {
   const generatedId = useId()
   const controlId = htmlFor || generatedId
@@ -39,7 +40,10 @@ export function FormField({
       ) : null}
       {control}
       {description ? (
-        <p id={descriptionId} className="text-sm text-muted-foreground">
+        <p
+          id={descriptionId}
+          className={cn("text-sm text-muted-foreground", descriptionClassName)}
+        >
           {description}
         </p>
       ) : null}

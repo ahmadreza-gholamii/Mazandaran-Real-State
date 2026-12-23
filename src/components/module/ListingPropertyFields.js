@@ -3,8 +3,12 @@
 import { CITY_OPTIONS, TRANSACTION_TYPES } from "@/constants/listingOptions.mjs";
 import { useLanguage } from "@/i18n/LanguageContext";
 import {
+  MAX_FORMATTED_AREA_LENGTH,
+  MAX_FORMATTED_PRICE_LENGTH,
+  formatAreaInput,
+  formatAreaInWords,
   formatPriceInput,
-  normalizeDecimalInput,
+  formatPriceInWords,
   normalizeNumericInput,
 } from "@/utils/numberFormatting.mjs";
 import { normalizeDigits } from "@/utils/validation";
@@ -28,20 +32,21 @@ const inputClass =
   "h-12 w-full rounded-xl bg-background px-4 py-3 text-sm text-foreground";
 
 function ListingPropertyFields({ profileData, setProfileData }) {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
 
   const update = (values) => {
     setProfileData((current) => ({ ...current, ...values }));
   };
   const updateAmount = (field, value) =>
     update({ [field]: formatPriceInput(value) });
-  const updateInteger = (field, value) =>
-    update({ [field]: normalizeNumericInput(value) });
-  const updateDecimal = (field, value) =>
-    update({ [field]: normalizeDecimalInput(value) });
+  const updateInteger = (field, value, maxDigits) =>
+    update({ [field]: normalizeNumericInput(value).slice(0, maxDigits) });
+  const updateArea = (field, value) =>
+    update({ [field]: formatAreaInput(value) });
   const updateFloor = (value) => {
     const normalized = normalizeDigits(value).replace(/[^\d-]/g, "");
-    update({ floor: normalized.startsWith("-") ? `-${normalized.slice(1).replace(/-/g, "")}` : normalized.replace(/-/g, "") });
+    const digits = normalized.replace(/-/g, "").slice(0, 2);
+    update({ floor: normalized.startsWith("-") ? `-${digits}` : digits });
   };
 
   return (
@@ -76,6 +81,12 @@ function ListingPropertyFields({ profileData, setProfileData }) {
 
       {profileData.transactionType === "sale" ? (
         <FormField
+          description={
+            profileData.price
+              ? formatPriceInWords(profileData.price, language)
+              : undefined
+          }
+          descriptionClassName="text-xs"
           htmlFor="listing-sale-price"
           label={t("form.salePrice")}
           labelClassName="text-sm font-bold text-foreground"
@@ -85,6 +96,7 @@ function ListingPropertyFields({ profileData, setProfileData }) {
             dir="ltr"
             id="listing-sale-price"
             inputMode="numeric"
+            maxLength={MAX_FORMATTED_PRICE_LENGTH}
             onChange={(event) => updateAmount("price", event.target.value)}
             required
             value={profileData.price}
@@ -93,6 +105,12 @@ function ListingPropertyFields({ profileData, setProfileData }) {
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
           <FormField
+            description={
+              profileData.deposit
+                ? formatPriceInWords(profileData.deposit, language)
+                : undefined
+            }
+            descriptionClassName="text-xs"
             htmlFor="listing-deposit"
             label={t("form.deposit")}
             labelClassName="text-sm font-bold text-foreground"
@@ -102,11 +120,18 @@ function ListingPropertyFields({ profileData, setProfileData }) {
               dir="ltr"
               id="listing-deposit"
               inputMode="numeric"
+              maxLength={MAX_FORMATTED_PRICE_LENGTH}
               onChange={(event) => updateAmount("deposit", event.target.value)}
               value={profileData.deposit}
             />
           </FormField>
           <FormField
+            description={
+              profileData.monthlyRent
+                ? formatPriceInWords(profileData.monthlyRent, language)
+                : undefined
+            }
+            descriptionClassName="text-xs"
             htmlFor="listing-monthly-rent"
             label={t("form.monthlyRent")}
             labelClassName="text-sm font-bold text-foreground"
@@ -116,6 +141,7 @@ function ListingPropertyFields({ profileData, setProfileData }) {
               dir="ltr"
               id="listing-monthly-rent"
               inputMode="numeric"
+              maxLength={MAX_FORMATTED_PRICE_LENGTH}
               onChange={(event) => updateAmount("monthlyRent", event.target.value)}
               value={profileData.monthlyRent}
             />
@@ -128,6 +154,12 @@ function ListingPropertyFields({ profileData, setProfileData }) {
 
       <div className="grid gap-4 sm:grid-cols-3">
         <FormField
+          description={
+            profileData.area
+              ? formatAreaInWords(profileData.area, language)
+              : undefined
+          }
+          descriptionClassName="text-xs"
           htmlFor="listing-area"
           label={t("form.area")}
           labelClassName="text-sm font-bold text-foreground"
@@ -137,9 +169,10 @@ function ListingPropertyFields({ profileData, setProfileData }) {
             dir="ltr"
             id="listing-area"
             inputMode="decimal"
+            maxLength={MAX_FORMATTED_AREA_LENGTH}
             max="1000000"
             min="1"
-            onChange={(event) => updateDecimal("area", event.target.value)}
+            onChange={(event) => updateArea("area", event.target.value)}
             required
             value={profileData.area}
           />
@@ -154,9 +187,10 @@ function ListingPropertyFields({ profileData, setProfileData }) {
             dir="ltr"
             id="listing-bedrooms"
             inputMode="numeric"
+            maxLength={2}
             max="30"
             min="0"
-            onChange={(event) => updateInteger("bedrooms", event.target.value)}
+            onChange={(event) => updateInteger("bedrooms", event.target.value, 2)}
             required
             value={profileData.bedrooms}
           />
@@ -171,6 +205,7 @@ function ListingPropertyFields({ profileData, setProfileData }) {
             dir="ltr"
             id="listing-floor"
             inputMode="numeric"
+            maxLength={3}
             max="200"
             min="-5"
             onChange={(event) => updateFloor(event.target.value)}

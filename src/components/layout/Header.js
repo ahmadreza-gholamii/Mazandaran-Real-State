@@ -178,7 +178,7 @@ function Header() {
       </header>
       <nav
         aria-label={t("nav.primary")}
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface/95 px-1 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgba(16,40,30,0.08)] backdrop-blur-xl md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background px-1 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgba(16,40,30,0.08)] md:hidden"
       >
         <ul className="mx-auto flex max-w-xl items-stretch justify-around">
           {navItems.map(({ href, label, icon }) => {
@@ -193,7 +193,7 @@ function Header() {
                   className={`flex min-h-16 w-full flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[0.68rem] font-bold transition ${
                     active
                       ? "bg-accent text-primary shadow-sm ring-1 ring-inset ring-primary/20"
-                      : "text-muted-foreground hover:bg-accent/50"
+                      : "text-foreground hover:bg-accent/50"
                   }`}
                   href={href}
                 >

@@ -12,7 +12,10 @@ import { useLanguage } from "@/i18n/LanguageContext";
 import Image from "next/image";
 import { MAX_LISTING_IMAGE_SIZE } from "@/utils/imageValidation.mjs";
 import { isValidIranianMobile } from "@/utils/validation";
-import { formatPriceInput } from "@/utils/numberFormatting.mjs";
+import {
+  formatAreaInput,
+  formatPriceInput,
+} from "@/utils/numberFormatting.mjs";
 import ListingPropertyFields from "@/components/module/ListingPropertyFields";
 import { CITY_VALUES } from "@/constants/listingOptions.mjs";
 import { Input } from "@/components/ui/input";
@@ -66,7 +69,7 @@ function AddProfilePage({ data }) {
             transactionType: data.transactionType || "sale",
             deposit: formatPriceInput(data.deposit ?? ""),
             monthlyRent: formatPriceInput(data.monthlyRent ?? ""),
-            area: data.area === null || data.area === undefined ? "" : String(data.area),
+            area: data.area === null || data.area === undefined ? "" : formatAreaInput(data.area),
             bedrooms: data.bedrooms === null || data.bedrooms === undefined ? "" : String(data.bedrooms),
             floor: data.floor === null || data.floor === undefined ? "" : String(data.floor),
             hasParking: Boolean(data.hasParking),

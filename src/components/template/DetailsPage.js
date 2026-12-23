@@ -15,6 +15,7 @@ import DeleteListingButton from "@/components/module/DeleteListingButton";
 import TransactionBadge from "@/components/module/TransactionBadge";
 import { getSiteUrl } from "@/utils/siteUrl";
 import { containsPersianText } from "@/utils/textFormatting.mjs";
+import { formatPriceInWords } from "@/utils/numberFormatting.mjs";
 import { Card as UICard } from "@/components/ui/card";
 import ListingContactActions from "@/components/module/ListingContactActions";
 import ListingViewTracker from "@/components/module/ListingViewTracker";
@@ -243,12 +244,21 @@ function DetailsPage({
               {formatNumber(isRent ? monthlyRent : price)} {t("currency.toman")}
               {isRent && ` ${t("currency.perMonth")}`}
             </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {formatPriceInWords(isRent ? monthlyRent : price, language)}
+              {isRent && ` ${t("currency.perMonth")}`}
+            </p>
             {isRent && deposit > 0 && (
-              <p className="mt-2 text-sm font-semibold text-muted-foreground">
-                {t("property.depositValue", {
-                  amount: formatNumber(deposit),
-                })}
-              </p>
+              <div className="mt-2 text-sm font-semibold text-muted-foreground">
+                <p>
+                  {t("property.depositValue", {
+                    amount: formatNumber(deposit),
+                  })}
+                </p>
+                <p className="mt-1 text-xs font-normal">
+                  {formatPriceInWords(deposit, language)}
+                </p>
+              </div>
             )}
             <p className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
               <BiCalendarCheck className="text-primary" />
