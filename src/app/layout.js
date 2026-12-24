@@ -1,6 +1,6 @@
 import Layout from "@/layout/Layout";
 import "./globals.css";
-import Script from "next/script";
+// import Script from "next/script";
 import NextAuthProvider from "src/providers/NextAuthProvider";
 import { LanguageProvider } from "@/i18n/LanguageContext";
 import { FavoritesProvider } from "@/components/module/FavoritesContext";
@@ -45,11 +45,11 @@ export default async function RootLayout({ children }) {
       suppressHydrationWarning
     >
       <body className="min-h-screen bg-background text-foreground">
-        <Script
+        {/* <Script
           id="theme-init"
           src="/theme-init.js"
           strategy="beforeInteractive"
-        />
+        /> */}
         <ThemeProvider>
           <LanguageProvider initialLanguage={language}>
             <LocalizedDirectionProvider>

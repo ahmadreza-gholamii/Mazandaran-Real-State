@@ -4,9 +4,10 @@ export function getPasswordResetEmailConfig(env = process.env) {
   const siteUrl = env.NEXT_PUBLIC_SITE_URL?.trim();
 
   if (!apiKey) throw new Error("RESEND_API_KEY is not configured.");
-  if (!from || !/^[^<>\s]+@[^<>\s]+\.[^<>\s]+$/.test(
-    from.match(/<([^<>]+)>/)?.[1] || from,
-  )) {
+  if (
+    !from ||
+    !/^[^<>\s]+@[^<>\s]+\.[^<>\s]+$/.test(from.match(/<([^<>]+)>/)?.[1] || from)
+  ) {
     throw new Error("EMAIL_FROM must be a valid verified sender address.");
   }
   if (!siteUrl) throw new Error("NEXT_PUBLIC_SITE_URL is not configured.");
@@ -39,13 +40,17 @@ export function buildPasswordResetUrl(siteUrl, token) {
 }
 
 function escapeHtml(value) {
-  return String(value).replace(/[&<>"']/g, (character) => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;",
-  })[character]);
+  return String(value).replace(
+    /[&<>"']/g,
+    (character) =>
+      ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;",
+      })[character],
+  );
 }
 
 export function buildPasswordResetEmail({ name, resetUrl, language = "en" }) {
@@ -70,7 +75,9 @@ export function buildPasswordResetEmail({ name, resetUrl, language = "en" }) {
   const direction = isPersian ? "rtl" : "ltr";
 
   return {
-    subject: isPersian ? "بازنشانی گذرواژه خانه‌یار" : "Reset your KhanehYar password",
+    subject: isPersian
+      ? "بازنشانی گذرواژه خانه‌یار"
+      : "Reset your KhanehYar password",
     html: `<!doctype html>
 <html lang="${isPersian ? "fa" : "en"}" dir="${direction}">
   <body style="margin:0;background:#f5f6f7;font-family:Arial,sans-serif;color:#202124;">
@@ -111,7 +118,9 @@ export function buildPasswordChangedEmail({ name, language = "en" }) {
     ? "گذرواژه حساب خانه‌یار شما تغییر کرد. اگر این تغییر را شما انجام نداده‌اید، فوراً با پشتیبانی تماس بگیرید."
     : "Your KhanehYar account password was changed. If you did not make this change, contact support immediately.";
   return {
-    subject: isPersian ? "گذرواژه خانه‌یار تغییر کرد" : "Your KhanehYar password was changed",
+    subject: isPersian
+      ? "گذرواژه خانه‌یار تغییر کرد"
+      : "Your KhanehYar password was changed",
     html: `<div style="font-family:Arial,sans-serif;max-width:560px;margin:32px auto;padding:24px;border:1px solid #e5e7eb;border-radius:16px;color:#202124;"><p style="font-weight:bold;">خانه‌یار · KhanehYar</p><p>${greeting}</p><p style="line-height:1.7;">${message}</p></div>`,
     text: `${greeting}\n\n${message}`,
   };
@@ -119,6 +128,7 @@ export function buildPasswordChangedEmail({ name, language = "en" }) {
 
 export async function deliverEmail(send, message) {
   const result = await send(message);
-  if (result?.error) throw new Error("The email provider rejected the message.");
+  if (result?.error)
+    throw new Error("The email provider rejected the message.");
   return result?.data;
 }
