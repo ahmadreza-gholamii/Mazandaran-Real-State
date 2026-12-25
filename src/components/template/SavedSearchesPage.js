@@ -3,7 +3,10 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import toast from "react-hot-toast";
-import { CITY_OPTIONS, TRANSACTION_TYPES } from "@/constants/listingOptions.mjs";
+import {
+  CITY_OPTIONS,
+  TRANSACTION_TYPES,
+} from "@/constants/listingOptions.mjs";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { buildSavedSearchURL } from "@/utils/savedSearches.mjs";
 import ListingCard from "@/components/module/Card";
@@ -76,8 +79,7 @@ function criteriaToPayload(criteria) {
     .map((item) => item.trim())
     .filter(Boolean);
   for (const field of ["hasParking", "hasElevator"]) {
-    result[field] =
-      criteria[field] === "" ? null : criteria[field] === "true";
+    result[field] = criteria[field] === "" ? null : criteria[field] === "true";
   }
   return result;
 }
@@ -182,7 +184,9 @@ function SavedSearchesPage() {
   };
 
   const number = (value) =>
-    new Intl.NumberFormat(language === "fa" ? "fa-IR" : "en-US").format(value || 0);
+    new Intl.NumberFormat(language === "fa" ? "fa-IR" : "en-US").format(
+      value || 0,
+    );
 
   return (
     <div className="space-y-6">
@@ -220,7 +224,10 @@ function SavedSearchesPage() {
             <select
               className="h-11 rounded-xl border border-border bg-background px-3 text-sm"
               onChange={(event) =>
-                setCriteria((current) => ({ ...current, category: event.target.value }))
+                setCriteria((current) => ({
+                  ...current,
+                  category: event.target.value,
+                }))
               }
               value={criteria.category}
             >
@@ -257,7 +264,10 @@ function SavedSearchesPage() {
             <select
               className="h-11 rounded-xl border border-border bg-background px-3 text-sm"
               onChange={(event) =>
-                setCriteria((current) => ({ ...current, city: event.target.value }))
+                setCriteria((current) => ({
+                  ...current,
+                  city: event.target.value,
+                }))
               }
               value={criteria.city}
             >
@@ -357,7 +367,10 @@ function SavedSearchesPage() {
               className="h-11 rounded-xl bg-background"
               maxLength={100}
               onChange={(event) =>
-                setCriteria((current) => ({ ...current, q: event.target.value }))
+                setCriteria((current) => ({
+                  ...current,
+                  q: event.target.value,
+                }))
               }
               value={criteria.q}
             />
@@ -381,7 +394,10 @@ function SavedSearchesPage() {
       </Card>
 
       {isLoading ? (
-        <Card aria-live="polite" className="rounded-2xl p-6 text-muted-foreground">
+        <Card
+          aria-live="polite"
+          className="rounded-2xl p-6 text-muted-foreground"
+        >
           {t("savedSearches.loading")}
         </Card>
       ) : loadError ? (

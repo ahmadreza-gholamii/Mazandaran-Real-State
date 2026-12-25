@@ -34,15 +34,14 @@ export async function POST(req) {
     }
 
     const email =
-      input && typeof input === "object" && !Array.isArray(input) &&
+      input &&
+      typeof input === "object" &&
+      !Array.isArray(input) &&
       typeof input.email === "string"
         ? input.email.trim().toLowerCase()
         : "";
     if (!isValidEmail(email)) {
-      return NextResponse.json(
-        { error: "auth.invalidEmail" },
-        { status: 422 },
-      );
+      return NextResponse.json({ error: "auth.invalidEmail" }, { status: 422 });
     }
 
     await connectDB();
@@ -102,9 +101,6 @@ export async function POST(req) {
     console.error("Password reset request failed.", {
       name: error instanceof Error ? error.name : "UnknownError",
     });
-    return NextResponse.json(
-      { error: "common.serverError" },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: "common.serverError" }, { status: 500 });
   }
 }

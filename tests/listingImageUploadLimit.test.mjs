@@ -55,11 +55,18 @@ test("bounds streamed bodies even when Content-Length is unavailable", async () 
 
 test("parses multipart form data after bounded request buffering", async () => {
   const formData = new FormData();
-  formData.append("image", new Blob(["image-data"], { type: "image/png" }), "home.png");
-  const originalRequest = new Request("https://example.test/api/profile/images", {
-    method: "POST",
-    body: formData,
-  });
+  formData.append(
+    "image",
+    new Blob(["image-data"], { type: "image/png" }),
+    "home.png",
+  );
+  const originalRequest = new Request(
+    "https://example.test/api/profile/images",
+    {
+      method: "POST",
+      body: formData,
+    },
+  );
   const body = await readBoundedBody(originalRequest.body, 1024);
   const parsed = await new Request(originalRequest.url, {
     method: "POST",

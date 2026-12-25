@@ -2,10 +2,7 @@ import {
   isValidIranianMobile,
   normalizeIranianPhone,
 } from "@/utils/validation";
-import {
-  isOwnedListingImage,
-  isOwnedListingImageId,
-} from "@/utils/cloudinary";
+import { isOwnedListingImage, isOwnedListingImageId } from "@/utils/cloudinary";
 import { validateListingFields } from "@/utils/listingFields.mjs";
 
 const categories = ["villa", "apartment", "store", "office"];
@@ -28,7 +25,11 @@ export function validateProfileInput(input, userId) {
   const result = {};
   for (const [field, maxLength] of Object.entries(textLimits)) {
     const value = input[field];
-    if (typeof value !== "string" || !value.trim() || value.trim().length > maxLength) {
+    if (
+      typeof value !== "string" ||
+      !value.trim() ||
+      value.trim().length > maxLength
+    ) {
       return { error: "api.invalidListing" };
     }
     result[field] = value.trim();
@@ -84,9 +85,7 @@ export function validateProfileInput(input, userId) {
   if (
     !Array.isArray(removedImageIds) ||
     removedImageIds.length > 10 ||
-    removedImageIds.some(
-      (publicId) => !isOwnedListingImageId(publicId, userId),
-    )
+    removedImageIds.some((publicId) => !isOwnedListingImageId(publicId, userId))
   ) {
     return { error: "api.invalidImages" };
   }

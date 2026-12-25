@@ -11,7 +11,5 @@ export function hashListingSubmissionKey(value) {
 }
 
 export function createListingSubmissionDigest(listing) {
-  return createHash("sha256")
-    .update(JSON.stringify(listing))
-    .digest("hex");
+  return createHash("sha256").update(JSON.stringify(listing)).digest("hex");
 }

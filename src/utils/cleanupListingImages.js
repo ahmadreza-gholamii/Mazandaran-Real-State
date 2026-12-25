@@ -10,7 +10,9 @@ export async function cleanupUnusedListingImages(publicIds, userId) {
       userId,
       "images.publicId": { $in: ids },
     });
-    const unusedIds = ids.filter((publicId) => !referencedIds.includes(publicId));
+    const unusedIds = ids.filter(
+      (publicId) => !referencedIds.includes(publicId),
+    );
     await deleteListingImages(unusedIds, userId);
     return false;
   } catch {

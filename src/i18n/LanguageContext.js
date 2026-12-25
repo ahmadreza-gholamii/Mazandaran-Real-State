@@ -29,7 +29,10 @@ export function LanguageProvider({ children, initialLanguage = "fa" }) {
     const hasLanguageCookie = document.cookie
       .split("; ")
       .some((cookie) => cookie.startsWith("language="));
-    if (!hasLanguageCookie && (savedLanguage === "fa" || savedLanguage === "en")) {
+    if (
+      !hasLanguageCookie &&
+      (savedLanguage === "fa" || savedLanguage === "en")
+    ) {
       const timer = window.setTimeout(() => {
         setLanguage(savedLanguage);
         router.refresh();

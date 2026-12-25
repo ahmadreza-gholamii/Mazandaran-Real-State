@@ -86,10 +86,7 @@ const leadSchema = new Schema(
   { timestamps: true },
 );
 
-leadSchema.index(
-  { listingId: 1, interestedUserId: 1 },
-  { unique: true },
-);
+leadSchema.index({ listingId: 1, interestedUserId: 1 }, { unique: true });
 leadSchema.index({ ownerId: 1, createdAt: -1 });
 leadSchema.index({ ownerId: 1, status: 1, createdAt: -1 });
 leadSchema.index({ ownerId: 1, nextFollowUpAt: 1, status: 1 });

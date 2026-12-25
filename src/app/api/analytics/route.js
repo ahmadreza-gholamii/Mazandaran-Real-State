@@ -25,9 +25,7 @@ export async function GET(req) {
 
     const { searchParams } = new URL(req.url);
     const scope = searchParams.get("scope");
-    const range = getAnalyticsRange(
-      searchParams.get("range") || "30d",
-    );
+    const range = getAnalyticsRange(searchParams.get("range") || "30d");
     if (!["owner", "platform"].includes(scope) || !range) {
       return NextResponse.json(
         { error: "analytics.invalidRequest" },
@@ -36,9 +34,9 @@ export async function GET(req) {
     }
 
     await connectDB();
-    const user = await User.findOne({ email: session.user.email }).select(
-      "_id role",
-    ).lean();
+    const user = await User.findOne({ email: session.user.email })
+      .select("_id role")
+      .lean();
     if (!user) {
       return NextResponse.json(
         { error: "api.userMissing" },

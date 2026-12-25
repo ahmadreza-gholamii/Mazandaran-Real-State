@@ -74,10 +74,7 @@ const listingReportSchema = new Schema(
   { timestamps: true },
 );
 
-listingReportSchema.index(
-  { listingId: 1, reporterId: 1 },
-  { unique: true },
-);
+listingReportSchema.index({ listingId: 1, reporterId: 1 }, { unique: true });
 listingReportSchema.index({ status: 1, createdAt: 1, _id: 1 });
 listingReportSchema.index({ listingId: 1, status: 1 });
 

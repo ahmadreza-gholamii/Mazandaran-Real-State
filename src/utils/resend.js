@@ -22,10 +22,13 @@ function getResendClient(config) {
 async function sendEmail({ to, subject, html, text }) {
   const config = getPasswordResetEmailConfig();
   const resend = getResendClient(config);
-  return deliverEmail(
-    (message) => resend.emails.send(message),
-    { from: config.from, to, subject, html, text },
-  );
+  return deliverEmail((message) => resend.emails.send(message), {
+    from: config.from,
+    to,
+    subject,
+    html,
+    text,
+  });
 }
 
 export async function sendPasswordResetEmail({ email, name, token, language }) {

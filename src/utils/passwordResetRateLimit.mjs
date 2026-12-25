@@ -22,7 +22,9 @@ export function hashRateLimitKey(value, secret) {
 
 export function getAuthRateLimitKey(action, address, secret, email = "") {
   if (!["login", "signup"].includes(action) || !address) {
-    throw new Error("A supported authentication action and client address are required.");
+    throw new Error(
+      "A supported authentication action and client address are required.",
+    );
   }
   const identity =
     action === "login"
@@ -53,7 +55,9 @@ export async function consumeFixedWindow({
   RateLimitModel,
   retryDuplicate = true,
 }) {
-  const windowStartedAt = new Date(now.getTime() - PASSWORD_RESET_RATE_WINDOW_MS);
+  const windowStartedAt = new Date(
+    now.getTime() - PASSWORD_RESET_RATE_WINDOW_MS,
+  );
   const expiresAt = new Date(now.getTime() + PASSWORD_RESET_RATE_WINDOW_MS);
   try {
     const record = await RateLimitModel.findOneAndUpdate(

@@ -49,31 +49,44 @@ function HomePage({ popularListings, language = "fa" }) {
               <Label className="grid gap-1 px-2 text-xs font-bold text-muted-foreground">
                 {t("filter.transactionType")}
                 <Select defaultValue="sale" name="transactionType">
-                  <SelectTrigger aria-label={t("filter.transactionType")} className="h-10 w-full rounded-lg bg-background px-3 text-sm font-bold text-foreground">
+                  <SelectTrigger
+                    aria-label={t("filter.transactionType")}
+                    className="h-10 w-full rounded-lg bg-background px-3 text-sm font-bold text-foreground"
+                  >
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="sale">{t("transaction.sale")}</SelectItem>
-                    <SelectItem value="rent">{t("transaction.rent")}</SelectItem>
+                    <SelectItem value="sale">
+                      {t("transaction.sale")}
+                    </SelectItem>
+                    <SelectItem value="rent">
+                      {t("transaction.rent")}
+                    </SelectItem>
                   </SelectContent>
                 </Select>
               </Label>
               <Label className="grid gap-1 px-2 text-xs font-bold text-muted-foreground">
                 {t("filter.city")}
                 <Select name="city">
-                  <SelectTrigger aria-label={t("filter.city")} className="h-10 w-full rounded-lg bg-background px-3 text-sm font-bold text-foreground">
+                  <SelectTrigger
+                    aria-label={t("filter.city")}
+                    className="h-10 w-full rounded-lg bg-background px-3 text-sm font-bold text-foreground"
+                  >
                     <SelectValue placeholder={t("filter.anyCity")} />
                   </SelectTrigger>
                   <SelectContent>
                     {CITY_OPTIONS.map(({ value }) => (
-                    <SelectItem key={value} value={value}>
-                      {t(`city.${value}`)}
-                    </SelectItem>
+                      <SelectItem key={value} value={value}>
+                        {t(`city.${value}`)}
+                      </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </Label>
-              <Button className="h-10 rounded-xl px-4 text-sm font-extrabold shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:min-w-32" type="submit">
+              <Button
+                className="h-10 rounded-xl px-4 text-sm font-extrabold shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:min-w-32"
+                type="submit"
+              >
                 <HiOutlineSearch className="text-lg" aria-hidden="true" />
                 {t("home.searchListings")}
               </Button>
@@ -102,7 +115,9 @@ function HomePage({ popularListings, language = "fa" }) {
                 <FaKey aria-hidden="true" />
                 {t("home.photoCaption")}
               </p>
-              <p className="mt-1 text-xs text-white/80">{t("home.heroDescription")}</p>
+              <p className="mt-1 text-xs text-white/80">
+                {t("home.heroDescription")}
+              </p>
             </div>
           </div>
         </div>
@@ -110,8 +125,13 @@ function HomePage({ popularListings, language = "fa" }) {
 
       <section aria-labelledby="pathways-title" className="page-section">
         <div className="mb-6">
-          <p className="text-sm font-extrabold text-primary">{t("home.servicesEyebrow")}</p>
-          <h2 className="mt-2 text-2xl font-black tracking-tight sm:text-3xl" id="pathways-title">
+          <p className="text-sm font-extrabold text-primary">
+            {t("home.servicesEyebrow")}
+          </p>
+          <h2
+            className="mt-2 text-2xl font-black tracking-tight sm:text-3xl"
+            id="pathways-title"
+          >
             {t("home.servicesTitle")}
           </h2>
         </div>
@@ -146,10 +166,17 @@ function HomePage({ popularListings, language = "fa" }) {
                 {item.icon}
               </span>
               <span>
-                <strong className="block text-base font-extrabold text-foreground">{item.title}</strong>
-                <span className="mt-1 block text-sm leading-6 text-muted-foreground">{item.description}</span>
+                <strong className="block text-base font-extrabold text-foreground">
+                  {item.title}
+                </strong>
+                <span className="mt-1 block text-sm leading-6 text-muted-foreground">
+                  {item.description}
+                </span>
               </span>
-              <HiOutlineArrowLeft className="ms-auto shrink-0 text-muted-foreground transition group-hover:-translate-x-1 group-hover:text-primary" aria-hidden="true" />
+              <HiOutlineArrowLeft
+                className="ms-auto shrink-0 text-muted-foreground transition group-hover:-translate-x-1 group-hover:text-primary"
+                aria-hidden="true"
+              />
             </UICard>
           ))}
         </div>
@@ -158,12 +185,20 @@ function HomePage({ popularListings, language = "fa" }) {
       <section aria-labelledby="categories-title" className="page-section">
         <div className="mb-6 flex items-end justify-between gap-4">
           <div>
-            <p className="text-sm font-extrabold text-primary">{t("home.categoriesEyebrow")}</p>
-            <h2 className="mt-2 text-2xl font-black tracking-tight sm:text-3xl" id="categories-title">
+            <p className="text-sm font-extrabold text-primary">
+              {t("home.categoriesEyebrow")}
+            </p>
+            <h2
+              className="mt-2 text-2xl font-black tracking-tight sm:text-3xl"
+              id="categories-title"
+            >
               {t("home.categoriesTitle")}
             </h2>
           </div>
-          <Link href="/buy-residential" className="hidden items-center gap-1 text-sm font-bold text-primary sm:inline-flex">
+          <Link
+            href="/buy-residential"
+            className="hidden items-center gap-1 text-sm font-bold text-primary sm:inline-flex"
+          >
             {t("home.allListings")} <HiOutlineArrowLeft aria-hidden="true" />
           </Link>
         </div>
@@ -175,15 +210,26 @@ function HomePage({ popularListings, language = "fa" }) {
         </div>
       </section>
 
-      <section aria-labelledby="popular-listings-title" className="page-section">
+      <section
+        aria-labelledby="popular-listings-title"
+        className="page-section"
+      >
         <div className="mb-6 flex items-end justify-between gap-4">
           <div>
-            <p className="text-sm font-extrabold text-primary">{t("home.popularListingsEyebrow")}</p>
-            <h2 className="mt-2 text-2xl font-black tracking-tight sm:text-3xl" id="popular-listings-title">
+            <p className="text-sm font-extrabold text-primary">
+              {t("home.popularListingsEyebrow")}
+            </p>
+            <h2
+              className="mt-2 text-2xl font-black tracking-tight sm:text-3xl"
+              id="popular-listings-title"
+            >
               {t("home.popularListings")}
             </h2>
           </div>
-          <Link href="/buy-residential" className="hidden items-center gap-1 text-sm font-bold text-primary sm:inline-flex">
+          <Link
+            href="/buy-residential"
+            className="hidden items-center gap-1 text-sm font-bold text-primary sm:inline-flex"
+          >
             {t("home.allListings")} <HiOutlineArrowLeft aria-hidden="true" />
           </Link>
         </div>
@@ -202,10 +248,21 @@ function HomePage({ popularListings, language = "fa" }) {
         )}
       </section>
 
-      <UICard as="section" aria-labelledby="cities-title" className="page-section gap-0 rounded-3xl border border-border bg-surface p-5 shadow-sm sm:p-8">
+      <UICard
+        as="section"
+        aria-labelledby="cities-title"
+        className="page-section gap-0 rounded-3xl border border-border bg-surface p-5 shadow-sm sm:p-8"
+      >
         <div className="mb-5">
-          <p className="text-sm font-extrabold text-primary">{t("home.citiesEyebrow")}</p>
-          <h2 className="mt-2 text-2xl font-black tracking-tight" id="cities-title">{t("home.citiesTitle")}</h2>
+          <p className="text-sm font-extrabold text-primary">
+            {t("home.citiesEyebrow")}
+          </p>
+          <h2
+            className="mt-2 text-2xl font-black tracking-tight"
+            id="cities-title"
+          >
+            {t("home.citiesTitle")}
+          </h2>
         </div>
         <ul className="flex flex-wrap gap-2.5">
           {POPULAR_CITY_VALUES.map((value) => (

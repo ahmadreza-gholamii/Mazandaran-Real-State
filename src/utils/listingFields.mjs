@@ -13,7 +13,9 @@ function parseInteger(value, { min, max, allowEmpty = false } = {}) {
   if (value === undefined || value === null || value === "") {
     return allowEmpty ? { value: null } : { error: true };
   }
-  const text = normalizeDigits(value).replace(/[,\u066c]/g, "").trim();
+  const text = normalizeDigits(value)
+    .replace(/[,\u066c]/g, "")
+    .trim();
   if (!/^-?\d+$/.test(text)) return { error: true };
   const parsed = Number(text);
   if (
@@ -30,7 +32,9 @@ function parseDecimal(value, { min, max } = {}) {
   if (value === undefined || value === null || value === "") {
     return { error: true };
   }
-  const text = normalizeDigits(value).replace(/[,\u066c]/g, "").trim();
+  const text = normalizeDigits(value)
+    .replace(/[,\u066c]/g, "")
+    .trim();
   if (!/^\d+(?:\.\d{1,2})?$/.test(text)) return { error: true };
   const parsed = Number(text);
   if (
@@ -91,7 +95,10 @@ export function validateListingFields(input) {
   };
 
   if (transactionType === "sale") {
-    const price = parseInteger(input.price, { min: 1, max: Number.MAX_SAFE_INTEGER });
+    const price = parseInteger(input.price, {
+      min: 1,
+      max: Number.MAX_SAFE_INTEGER,
+    });
     if (price.error) return { error: "api.invalidPrice" };
     data.price = price.value;
   } else {
@@ -116,7 +123,10 @@ export function validateListingFields(input) {
   return { data };
 }
 
-export function parseListingFilterInteger(value, { max = Number.MAX_SAFE_INTEGER } = {}) {
+export function parseListingFilterInteger(
+  value,
+  { max = Number.MAX_SAFE_INTEGER } = {},
+) {
   if (value === null || value === "") return { value: null };
   return parseInteger(value, { min: 0, max });
 }

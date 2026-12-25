@@ -88,7 +88,10 @@ function DetailsPage({
   };
   return (
     <div className="space-y-12">
-      <ListingViewTracker listingId={_id} enabled={Boolean(profile.published)} />
+      <ListingViewTracker
+        listingId={_id}
+        enabled={Boolean(profile.published)}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -96,9 +99,18 @@ function DetailsPage({
         }}
       />
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_350px] lg:gap-8">
-        <UICard as="article" className="gap-0 rounded-3xl border border-border bg-surface p-4 shadow-sm sm:p-7 lg:p-8">
-          <ImageCarousel images={images} title={title} fallback={icons[category]} />
-          <p className="text-sm font-bold text-primary">{t("details.eyebrow")}</p>
+        <UICard
+          as="article"
+          className="gap-0 rounded-3xl border border-border bg-surface p-4 shadow-sm sm:p-7 lg:p-8"
+        >
+          <ImageCarousel
+            images={images}
+            title={title}
+            fallback={icons[category]}
+          />
+          <p className="text-sm font-bold text-primary">
+            {t("details.eyebrow")}
+          </p>
           <div className="mt-2 flex items-start justify-between gap-4">
             <h1 className="text-2xl font-black leading-relaxed sm:text-3xl">
               {title}
@@ -107,13 +119,16 @@ function DetailsPage({
           </div>
           <span className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
             <HiOutlineLocationMarker className="text-primary" />
-            {city && `${t(`city.${city}`)}${neighborhood ? ` · ${neighborhood}` : ""} · `}
+            {city &&
+              `${t(`city.${city}`)}${neighborhood ? ` · ${neighborhood}` : ""} · `}
             {location}
           </span>
           <Title>{t("details.propertyFeatures")}</Title>
           <dl className="grid gap-3 sm:grid-cols-2">
             <UICard className="gap-0 rounded-xl bg-accent p-3 ring-0">
-              <dt className="text-xs text-muted-foreground">{t("form.area")}</dt>
+              <dt className="text-xs text-muted-foreground">
+                {t("form.area")}
+              </dt>
               <dd className="mt-1 font-bold text-foreground">
                 {area === null || area === undefined
                   ? t("common.none")
@@ -121,7 +136,9 @@ function DetailsPage({
               </dd>
             </UICard>
             <UICard className="gap-0 rounded-xl bg-accent p-3 ring-0">
-              <dt className="text-xs text-muted-foreground">{t("form.bedrooms")}</dt>
+              <dt className="text-xs text-muted-foreground">
+                {t("form.bedrooms")}
+              </dt>
               <dd className="mt-1 font-bold text-foreground">
                 {bedrooms === null || bedrooms === undefined
                   ? t("common.none")
@@ -130,44 +147,56 @@ function DetailsPage({
             </UICard>
             {floor !== null && floor !== undefined && (
               <UICard className="gap-0 rounded-xl bg-accent p-3 ring-0">
-                <dt className="text-xs text-muted-foreground">{t("form.floor")}</dt>
+                <dt className="text-xs text-muted-foreground">
+                  {t("form.floor")}
+                </dt>
                 <dd className="mt-1 font-bold text-foreground">
                   {formatNumber(floor)}
                 </dd>
               </UICard>
             )}
             <UICard className="gap-0 rounded-xl bg-accent p-3 ring-0">
-              <dt className="text-xs text-muted-foreground">{t("form.parking")}</dt>
+              <dt className="text-xs text-muted-foreground">
+                {t("form.parking")}
+              </dt>
               <dd className="mt-1 font-bold text-foreground">
-                {hasParking === undefined
-                  ? t("common.none")
-                  : (
-                    <span className="inline-flex items-center gap-1.5">
-                      {hasParking ? (
-                        <FiCheckCircle aria-hidden="true" className="text-emerald-600 dark:text-emerald-400" />
-                      ) : (
-                        <FiXCircle aria-hidden="true" className="text-red-600" />
-                      )}
-                      {t(hasParking ? "common.yes" : "common.no")}
-                    </span>
-                  )}
+                {hasParking === undefined ? (
+                  t("common.none")
+                ) : (
+                  <span className="inline-flex items-center gap-1.5">
+                    {hasParking ? (
+                      <FiCheckCircle
+                        aria-hidden="true"
+                        className="text-emerald-600 dark:text-emerald-400"
+                      />
+                    ) : (
+                      <FiXCircle aria-hidden="true" className="text-red-600" />
+                    )}
+                    {t(hasParking ? "common.yes" : "common.no")}
+                  </span>
+                )}
               </dd>
             </UICard>
             <UICard className="gap-0 rounded-xl bg-accent p-3 ring-0">
-              <dt className="text-xs text-muted-foreground">{t("form.elevator")}</dt>
+              <dt className="text-xs text-muted-foreground">
+                {t("form.elevator")}
+              </dt>
               <dd className="mt-1 font-bold text-foreground">
-                {hasElevator === undefined
-                  ? t("common.none")
-                  : (
-                    <span className="inline-flex items-center gap-1.5">
-                      {hasElevator ? (
-                        <FiCheckCircle aria-hidden="true" className="text-emerald-600 dark:text-emerald-400" />
-                      ) : (
-                        <FiXCircle aria-hidden="true" className="text-red-600" />
-                      )}
-                      {t(hasElevator ? "common.yes" : "common.no")}
-                    </span>
-                  )}
+                {hasElevator === undefined ? (
+                  t("common.none")
+                ) : (
+                  <span className="inline-flex items-center gap-1.5">
+                    {hasElevator ? (
+                      <FiCheckCircle
+                        aria-hidden="true"
+                        className="text-emerald-600 dark:text-emerald-400"
+                      />
+                    ) : (
+                      <FiXCircle aria-hidden="true" className="text-red-600" />
+                    )}
+                    {t(hasElevator ? "common.yes" : "common.no")}
+                  </span>
+                )}
               </dd>
             </UICard>
           </dl>
@@ -207,13 +236,18 @@ function DetailsPage({
             </div>
           )}
         </UICard>
-        <UICard as="aside" className="gap-0 rounded-3xl border border-border bg-surface p-5 shadow-sm sm:p-6 lg:sticky lg:top-24">
+        <UICard
+          as="aside"
+          className="gap-0 rounded-3xl border border-border bg-surface p-5 shadow-sm sm:p-6 lg:sticky lg:top-24"
+        >
           <div className="flex items-center gap-3 border-b border-border pb-5">
             <span className="flex size-12 items-center justify-center rounded-2xl bg-accent text-2xl text-primary">
               <SiHomebridge />
             </span>
             <div>
-              <p className={`font-extrabold text-foreground ${containsPersianText(realState) ? "font-persian" : ""}`}>
+              <p
+                className={`font-extrabold text-foreground ${containsPersianText(realState) ? "font-persian" : ""}`}
+              >
                 {t("details.agency", { name: realState })}
               </p>
               {canViewContact ? (
@@ -262,7 +296,9 @@ function DetailsPage({
             )}
             <p className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
               <BiCalendarCheck className="text-primary" />
-              {new Date(constructionDate).toLocaleDateString(language === "fa" ? "fa-IR" : "en-US")}
+              {new Date(constructionDate).toLocaleDateString(
+                language === "fa" ? "fa-IR" : "en-US",
+              )}
             </p>
           </div>
           <ShareButton />
@@ -289,10 +325,7 @@ function DetailsPage({
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
               {relatedProfiles.map((relatedProfile) => (
                 <article className="space-y-2" key={relatedProfile._id}>
-                  <Card
-                    data={relatedProfile}
-                    language={language}
-                  />
+                  <Card data={relatedProfile} language={language} />
                   <ul className="flex flex-wrap gap-1.5 px-1">
                     {relatedProfile.reasons.map((reason) => (
                       <li

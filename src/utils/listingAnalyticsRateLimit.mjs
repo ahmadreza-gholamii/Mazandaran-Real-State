@@ -8,8 +8,7 @@ export const LEAD_CONTACT_EVENT_LIMIT = 40;
 
 export function getAnalyticsClientAddress(headers) {
   const platformAddress =
-    headers.get("x-vercel-forwarded-for") ||
-    headers.get("cf-connecting-ip");
+    headers.get("x-vercel-forwarded-for") || headers.get("cf-connecting-ip");
   const realAddress = headers.get("x-real-ip");
   const forwardedAddress = headers.get("x-forwarded-for");
   return (

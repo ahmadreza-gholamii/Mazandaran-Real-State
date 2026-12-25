@@ -2,7 +2,10 @@ import "server-only";
 import SavedSearch from "@/models/SavedSearch";
 import SavedSearchMatch from "@/models/SavedSearchMatch";
 import connectDB from "@/utils/connectDB";
-import { buildSavedSearchPublicationFilter, isPublishableListing } from "@/utils/savedSearches.mjs";
+import {
+  buildSavedSearchPublicationFilter,
+  isPublishableListing,
+} from "@/utils/savedSearches.mjs";
 
 const INSERT_BATCH_SIZE = 200;
 
@@ -19,10 +22,7 @@ export async function recordPublishedListingMatches(listing) {
   if (!isPublishableListing(listing)) return { recorded: 0 };
   await connectDB();
   const filter = buildSavedSearchPublicationFilter(listing);
-  const cursor = SavedSearch.find(filter)
-    .select("_id userId")
-    .lean()
-    .cursor();
+  const cursor = SavedSearch.find(filter).select("_id userId").lean().cursor();
   let batch = [];
   let recorded = 0;
 
@@ -37,7 +37,8 @@ export async function recordPublishedListingMatches(listing) {
       if (!isDuplicateOnlyError(error)) throw error;
       recorded += Math.max(
         0,
-        batch.length - (error.writeErrors || error.result.getWriteErrors()).length,
+        batch.length -
+          (error.writeErrors || error.result.getWriteErrors()).length,
       );
     }
     batch = [];

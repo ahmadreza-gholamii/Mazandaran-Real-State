@@ -48,6 +48,7 @@ savedSearchSchema.index({ userId: 1, updatedAt: -1 });
 savedSearchSchema.index({ userId: 1, slot: 1 }, { unique: true });
 savedSearchSchema.index({ category: 1, transactionType: 1, city: 1 });
 
-const SavedSearch = models.SavedSearch || model("SavedSearch", savedSearchSchema);
+const SavedSearch =
+  models.SavedSearch || model("SavedSearch", savedSearchSchema);
 
 export default SavedSearch;

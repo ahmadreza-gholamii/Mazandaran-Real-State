@@ -21,7 +21,10 @@ export function normalizeDecimalInput(value = "") {
   const separator = decimal.indexOf(".");
   if (separator < 0) return decimal;
   const whole = decimal.slice(0, separator);
-  const fraction = decimal.slice(separator + 1).replace(/\./g, "").slice(0, 2);
+  const fraction = decimal
+    .slice(separator + 1)
+    .replace(/\./g, "")
+    .slice(0, 2);
   return `${whole}.${fraction}`;
 }
 
@@ -54,10 +57,22 @@ function formatGroupedNumber(digits, language, numberFormatter) {
   const unitNames =
     language === "fa"
       ? ["", "هزار", "میلیون", "میلیارد", "تریلیون", "کوادریلیون", "کوینتیلیون"]
-      : ["", "thousand", "million", "billion", "trillion", "quadrillion", "quintillion"];
+      : [
+          "",
+          "thousand",
+          "million",
+          "billion",
+          "trillion",
+          "quadrillion",
+          "quintillion",
+        ];
   const groups = [];
 
-  for (let end = digits.length, unitIndex = 0; end > 0; end -= 3, unitIndex += 1) {
+  for (
+    let end = digits.length, unitIndex = 0;
+    end > 0;
+    end -= 3, unitIndex += 1
+  ) {
     const start = Math.max(0, end - 3);
     const group = Number(digits.slice(start, end));
     if (group > 0) {
@@ -101,8 +116,7 @@ export function formatAreaInWords(value = "", language = "fa") {
         Number(`0.${fraction}`),
       )}`
     : "";
-  const areaUnit =
-    language === "fa" ? "متر مربع" : "square meters";
+  const areaUnit = language === "fa" ? "متر مربع" : "square meters";
 
   return `${amount}${fractionalAmount} ${areaUnit}`;
 }

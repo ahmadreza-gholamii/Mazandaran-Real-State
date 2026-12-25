@@ -17,8 +17,14 @@ test("formats prices with digit groups while typing", () => {
 });
 
 test("limits formatted prices to 18 digits", () => {
-  assert.equal(formatPriceInput("123456789012345678"), "123,456,789,012,345,678");
-  assert.equal(formatPriceInput("1234567890123456789"), "123,456,789,012,345,678");
+  assert.equal(
+    formatPriceInput("123456789012345678"),
+    "123,456,789,012,345,678",
+  );
+  assert.equal(
+    formatPriceInput("1234567890123456789"),
+    "123,456,789,012,345,678",
+  );
   assert.equal(
     formatPriceInput("۱۲۳۴۵۶۷۸۹۰۱۲۳۴۵۶۷۸۹"),
     "123,456,789,012,345,678",
@@ -35,10 +41,7 @@ test("formats area input with digit grouping and a ten-digit limit", () => {
 
 test("formats area as readable square-meter units", () => {
   assert.equal(formatAreaInWords("250000"), "۲۵۰ هزار متر مربع");
-  assert.equal(
-    formatAreaInWords("250000.5"),
-    "۲۵۰ هزار و ۰٫۵ متر مربع",
-  );
+  assert.equal(formatAreaInWords("250000.5"), "۲۵۰ هزار و ۰٫۵ متر مربع");
   assert.equal(formatAreaInWords("250000", "en"), "250 thousand square meters");
   assert.equal(formatAreaInWords(""), "");
 });
@@ -46,10 +49,7 @@ test("formats area as readable square-meter units", () => {
 test("formats prices as readable Toman amounts", () => {
   assert.equal(formatPriceInWords("25"), "۲۵ تومان");
   assert.equal(formatPriceInWords("۲۶۰۰۰۰"), "۲۶۰ هزار تومان");
-  assert.equal(
-    formatPriceInWords("197500000"),
-    "۱۹۷ میلیون و ۵۰۰ هزار تومان",
-  );
+  assert.equal(formatPriceInWords("197500000"), "۱۹۷ میلیون و ۵۰۰ هزار تومان");
   assert.equal(
     formatPriceInWords("197500000", "en"),
     "197 million and 500 thousand Toman",

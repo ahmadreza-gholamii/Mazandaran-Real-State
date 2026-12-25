@@ -116,17 +116,25 @@ function ResetPasswordPage({ token }) {
         <div aria-live="polite">
           <p
             className={`text-sm leading-7 ${
-              tokenState === "invalid" || tokenState === "expired" || tokenState === "error"
+              tokenState === "invalid" ||
+              tokenState === "expired" ||
+              tokenState === "error"
                 ? "text-destructive"
                 : "text-muted-foreground"
             }`}
-            role={tokenState === "invalid" || tokenState === "expired" ? "alert" : "status"}
+            role={
+              tokenState === "invalid" || tokenState === "expired"
+                ? "alert"
+                : "status"
+            }
           >
             {t(tokenMessage)}
           </p>
           {(tokenState === "expired" || tokenState === "invalid") && (
             <Button asChild className="mt-4 h-auto rounded-xl px-4 py-3">
-              <Link href="/forgot-password">{t("auth.requestNewResetLink")}</Link>
+              <Link href="/forgot-password">
+                {t("auth.requestNewResetLink")}
+              </Link>
             </Button>
           )}
           {tokenState === "complete" && (
@@ -194,7 +202,10 @@ function ResetPasswordPage({ token }) {
       )}
       {tokenState !== "complete" && (
         <p className="mt-6 text-center text-sm text-muted-foreground">
-          <Link className="font-bold text-primary hover:underline" href="/signin">
+          <Link
+            className="font-bold text-primary hover:underline"
+            href="/signin"
+          >
             {t("auth.backToSignIn")}
           </Link>
         </p>

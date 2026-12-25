@@ -50,15 +50,60 @@ function DashboardPage({ account }) {
   const stats = account.listingStats;
   const summaryItems = [
     ["dashboard.stats.total", stats.total, "/dashboard/my-profile", FiHome],
-    ["dashboard.stats.sale", stats.sale, "/dashboard/my-profile?transactionType=sale", FiDollarSign],
-    ["dashboard.stats.rent", stats.rent, "/dashboard/my-profile?transactionType=rent", FiKey],
-    ["dashboard.stats.published", stats.published, "/dashboard/my-profile?status=published", FiCheckCircle],
-    ["dashboard.stats.pendingReview", stats.pendingReview, "/dashboard/my-profile?status=pending_review", FiClock],
-    ["dashboard.stats.needsRevision", stats.needsRevision, "/dashboard/my-profile?status=needs_revision", FiEdit3],
-    ["dashboard.stats.rejected", stats.rejected, "/dashboard/my-profile?status=rejected", FiXCircle],
-    ["dashboard.stats.sold", stats.sold, "/dashboard/my-profile?status=sold", FiTag],
-    ["dashboard.stats.expired", stats.expired, "/dashboard/my-profile?status=expired", FiCalendar],
-    ["dashboard.stats.favorites", account.favoriteCount, "/dashboard/favorites", FiHeart],
+    [
+      "dashboard.stats.sale",
+      stats.sale,
+      "/dashboard/my-profile?transactionType=sale",
+      FiDollarSign,
+    ],
+    [
+      "dashboard.stats.rent",
+      stats.rent,
+      "/dashboard/my-profile?transactionType=rent",
+      FiKey,
+    ],
+    [
+      "dashboard.stats.published",
+      stats.published,
+      "/dashboard/my-profile?status=published",
+      FiCheckCircle,
+    ],
+    [
+      "dashboard.stats.pendingReview",
+      stats.pendingReview,
+      "/dashboard/my-profile?status=pending_review",
+      FiClock,
+    ],
+    [
+      "dashboard.stats.needsRevision",
+      stats.needsRevision,
+      "/dashboard/my-profile?status=needs_revision",
+      FiEdit3,
+    ],
+    [
+      "dashboard.stats.rejected",
+      stats.rejected,
+      "/dashboard/my-profile?status=rejected",
+      FiXCircle,
+    ],
+    [
+      "dashboard.stats.sold",
+      stats.sold,
+      "/dashboard/my-profile?status=sold",
+      FiTag,
+    ],
+    [
+      "dashboard.stats.expired",
+      stats.expired,
+      "/dashboard/my-profile?status=expired",
+      FiCalendar,
+    ],
+    [
+      "dashboard.stats.favorites",
+      account.favoriteCount,
+      "/dashboard/favorites",
+      FiHeart,
+    ],
   ];
 
   const saveAccount = async (event) => {
@@ -124,7 +169,9 @@ function DashboardPage({ account }) {
         try {
           await signOut({ redirect: false });
         } catch {
-          console.error("Could not clear the local session after password change.");
+          console.error(
+            "Could not clear the local session after password change.",
+          );
         }
         router.replace("/signin");
         return;
@@ -141,10 +188,16 @@ function DashboardPage({ account }) {
   return (
     <Card className="gap-0 rounded-3xl border border-border bg-surface p-6 shadow-sm sm:p-8">
       <p className="text-sm font-bold text-primary">{t("dashboard.account")}</p>
-      <h1 className="mt-2 text-2xl font-black text-foreground">{t("dashboard.welcome")}</h1>
+      <h1 className="mt-2 text-2xl font-black text-foreground">
+        {t("dashboard.welcome")}
+      </h1>
       <p className="mt-2 text-muted-foreground">{t("dashboard.manage")}</p>
       {isEditing ? (
-        <Card as="form" className="mt-8 grid gap-5 rounded-2xl bg-accent p-5" onSubmit={saveAccount}>
+        <Card
+          as="form"
+          className="mt-8 grid gap-5 rounded-2xl bg-accent p-5"
+          onSubmit={saveAccount}
+        >
           <FormField
             label={t("account.fullName")}
             labelClassName="text-sm font-bold text-foreground"
@@ -294,35 +347,51 @@ function DashboardPage({ account }) {
       ) : (
         <Card className="mt-8 grid gap-4 rounded-2xl bg-accent p-5 sm:grid-cols-2">
           <div>
-            <p className="text-sm font-semibold text-muted-foreground">{t("account.email")}</p>
-            <p className="mt-1 break-all font-bold text-foreground">{account.email}</p>
+            <p className="text-sm font-semibold text-muted-foreground">
+              {t("account.email")}
+            </p>
+            <p className="mt-1 break-all font-bold text-foreground">
+              {account.email}
+            </p>
           </div>
           <div>
-            <p className="text-sm font-semibold text-muted-foreground">{t("account.fullName")}</p>
-            <p className={`mt-1 font-bold text-foreground ${containsPersianText(account.fullName) ? "font-persian" : ""}`}>
+            <p className="text-sm font-semibold text-muted-foreground">
+              {t("account.fullName")}
+            </p>
+            <p
+              className={`mt-1 font-bold text-foreground ${containsPersianText(account.fullName) ? "font-persian" : ""}`}
+            >
               {account.fullName || t("common.none")}
             </p>
           </div>
           <div>
-            <p className="text-sm font-semibold text-muted-foreground">{t("account.phone")}</p>
+            <p className="text-sm font-semibold text-muted-foreground">
+              {t("account.phone")}
+            </p>
             <p className="mt-1 text-sm font-medium tabular-nums text-foreground">
-              {account.phone
-                ? (
-                  <bdi dir="ltr">
-                    {formatIranianMobile(account.phone, language)}
-                  </bdi>
-                )
-                : t("common.none")}
+              {account.phone ? (
+                <bdi dir="ltr">
+                  {formatIranianMobile(account.phone, language)}
+                </bdi>
+              ) : (
+                t("common.none")
+              )}
             </p>
           </div>
           <div>
-            <p className="text-sm font-semibold text-muted-foreground">{t("account.role")}</p>
+            <p className="text-sm font-semibold text-muted-foreground">
+              {t("account.role")}
+            </p>
             <p className="mt-1 font-bold text-foreground">
-              {account.role === "ADMIN" ? t("dashboard.admin") : t("dashboard.account")}
+              {account.role === "ADMIN"
+                ? t("dashboard.admin")
+                : t("dashboard.account")}
             </p>
           </div>
           <div>
-            <p className="text-sm font-semibold text-muted-foreground">{t("dashboard.memberSince")}</p>
+            <p className="text-sm font-semibold text-muted-foreground">
+              {t("dashboard.memberSince")}
+            </p>
             <p className="mt-1 font-bold text-foreground">
               {new Date(account.createdAt).toLocaleDateString(
                 language === "fa" ? "fa-IR" : "en-US",
@@ -366,9 +435,9 @@ function DashboardPage({ account }) {
                   {t(label)}
                 </span>
                 <strong className="col-start-2 min-w-0 break-words text-sm font-extrabold leading-5 tabular-nums text-primary [overflow-wrap:anywhere] sm:ms-auto sm:text-lg">
-                  {new Intl.NumberFormat(language === "fa" ? "fa-IR" : "en-US").format(
-                    value || 0,
-                  )}
+                  {new Intl.NumberFormat(
+                    language === "fa" ? "fa-IR" : "en-US",
+                  ).format(value || 0)}
                 </strong>
               </Link>
             </Card>

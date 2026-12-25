@@ -1,7 +1,10 @@
 import "server-only";
 import Profile from "@/models/Profile";
 import connectDB from "@/utils/connectDB";
-import { buildListingFilter, parseListingFilters } from "@/utils/listingFilters.mjs";
+import {
+  buildListingFilter,
+  parseListingFilters,
+} from "@/utils/listingFilters.mjs";
 
 const categories = ["villa", "apartment", "store", "office"];
 const sortOptions = {

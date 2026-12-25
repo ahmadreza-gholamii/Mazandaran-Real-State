@@ -65,7 +65,10 @@ test("recommendations exclude current, sold, expired, pending, and non-public li
     candidate({ _id: "rejected", status: "rejected" }),
     candidate({ _id: "visible-listing" }),
   ]);
-  assert.deepEqual(results.map(({ _id }) => _id), ["visible-listing"]);
+  assert.deepEqual(
+    results.map(({ _id }) => _id),
+    ["visible-listing"],
+  );
   assert.equal(results[0].score, undefined);
   assert.ok(results[0].reasons.length > 0);
 });
@@ -73,20 +76,17 @@ test("recommendations exclude current, sold, expired, pending, and non-public li
 test("weak and empty matches stay out of the related section", () => {
   assert.deepEqual(recommendRelatedListings(subject, []), []);
   assert.deepEqual(
-    recommendRelatedListings(
-      subject,
-      [
-        candidate({
-          _id: "unrelated",
-          category: "office",
-          neighborhood: "Far area",
-          price: 1,
-          area: 20,
-          bedrooms: 0,
-          amenities: [],
-        }),
-      ],
-    ),
+    recommendRelatedListings(subject, [
+      candidate({
+        _id: "unrelated",
+        category: "office",
+        neighborhood: "Far area",
+        price: 1,
+        area: 20,
+        bedrooms: 0,
+        amenities: [],
+      }),
+    ]),
     [],
   );
 });

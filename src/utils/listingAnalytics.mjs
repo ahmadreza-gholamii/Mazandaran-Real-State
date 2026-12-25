@@ -1,8 +1,4 @@
-import {
-  createHmac,
-  randomBytes,
-  timingSafeEqual,
-} from "node:crypto";
+import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { isListingOwner } from "./listingAuthorization.mjs";
 
 export const LISTING_ANALYTICS_COOKIE = "listing_visitor";
@@ -272,11 +268,17 @@ export function formatListingAnalytics({
     return { date, views: viewsByDay.get(date) || 0 };
   });
   const topListings = [...statsByListing.values()]
-    .sort((left, right) => right.views - left.views || right.contacts - left.contacts)
+    .sort(
+      (left, right) =>
+        right.views - left.views || right.contacts - left.contacts,
+    )
     .slice(0, 5);
   const mostContacted = [...statsByListing.values()]
     .filter((listing) => listing.contacts > 0)
-    .sort((left, right) => right.contacts - left.contacts || right.views - left.views)
+    .sort(
+      (left, right) =>
+        right.contacts - left.contacts || right.views - left.views,
+    )
     .slice(0, 5);
   const positiveDailyViews = dailyRows
     .filter((row) => row.type === "view" && row.count > 0)

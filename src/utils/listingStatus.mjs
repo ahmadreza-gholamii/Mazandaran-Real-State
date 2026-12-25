@@ -124,7 +124,10 @@ export function validateOwnerStatusChange(currentStatus, nextStatus) {
     };
   }
 
-  if ((currentStatus === "sold" || currentStatus === "expired") && nextStatus === "published") {
+  if (
+    (currentStatus === "sold" || currentStatus === "expired") &&
+    nextStatus === "published"
+  ) {
     return {
       data: {
         status: "published",

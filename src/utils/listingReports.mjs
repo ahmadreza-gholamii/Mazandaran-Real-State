@@ -65,17 +65,18 @@ export function canManageListingReports(role) {
 export function canSubmitListingReport(user, listing) {
   return Boolean(
     user?._id &&
-      user.role !== "ADMIN" &&
-      listing?._id &&
-      isPubliclyPublishedListing(listing) &&
-      String(user._id) !== String(listing.userId),
+    user.role !== "ADMIN" &&
+    listing?._id &&
+    isPubliclyPublishedListing(listing) &&
+    String(user._id) !== String(listing.userId),
   );
 }
 
 export function listingReportRateLimitKey(userId, secret) {
   if (!userId || !secret) {
-    throw new Error("An authenticated reporter and server secret are required.");
+    throw new Error(
+      "An authenticated reporter and server secret are required.",
+    );
   }
   return hashRateLimitKey(`listing-report:user:${userId}`, secret);
 }
-

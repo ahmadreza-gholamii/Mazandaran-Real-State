@@ -88,8 +88,12 @@ function BuyResidentialPage({
       </div>
       <section className="min-w-0">
         <div className="mb-6">
-          <p className="text-sm font-extrabold text-primary">{t("listing.eyebrow")}</p>
-          <h1 className="mt-2 text-2xl font-black tracking-tight sm:text-3xl">{t("listing.title")}</h1>
+          <p className="text-sm font-extrabold text-primary">
+            {t("listing.eyebrow")}
+          </p>
+          <h1 className="mt-2 text-2xl font-black tracking-tight sm:text-3xl">
+            {t("listing.title")}
+          </h1>
         </div>
 
         <form
@@ -120,12 +124,7 @@ function BuyResidentialPage({
             />
           )}
           {searchAmenities.map((amenity) => (
-            <input
-              key={amenity}
-              type="hidden"
-              name="amenity"
-              value={amenity}
-            />
+            <input key={amenity} type="hidden" name="amenity" value={amenity} />
           ))}
           <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_230px]">
             <FormField
@@ -143,16 +142,33 @@ function BuyResidentialPage({
                 className="h-12 min-w-0 rounded-xl bg-surface px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground"
               />
             </FormField>
-            <Label className="sr-only" htmlFor="listing-sort">{t("listing.sortLabel")}</Label>
-            <Select defaultValue={initialFilters.sort || "createdAt_desc"} name="sort">
-              <SelectTrigger aria-label={t("listing.sortLabel")} className="h-12 w-full rounded-xl bg-surface px-4 py-3 text-sm text-foreground" id="listing-sort">
+            <Label className="sr-only" htmlFor="listing-sort">
+              {t("listing.sortLabel")}
+            </Label>
+            <Select
+              defaultValue={initialFilters.sort || "createdAt_desc"}
+              name="sort"
+            >
+              <SelectTrigger
+                aria-label={t("listing.sortLabel")}
+                className="h-12 w-full rounded-xl bg-surface px-4 py-3 text-sm text-foreground"
+                id="listing-sort"
+              >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="createdAt_desc">{t("listing.sortCreatedDesc")}</SelectItem>
-                <SelectItem value="createdAt_asc">{t("listing.sortCreatedAsc")}</SelectItem>
-                <SelectItem value="constructionDate_desc">{t("listing.sortConstructionDesc")}</SelectItem>
-                <SelectItem value="constructionDate_asc">{t("listing.sortConstructionAsc")}</SelectItem>
+                <SelectItem value="createdAt_desc">
+                  {t("listing.sortCreatedDesc")}
+                </SelectItem>
+                <SelectItem value="createdAt_asc">
+                  {t("listing.sortCreatedAsc")}
+                </SelectItem>
+                <SelectItem value="constructionDate_desc">
+                  {t("listing.sortConstructionDesc")}
+                </SelectItem>
+                <SelectItem value="constructionDate_asc">
+                  {t("listing.sortConstructionAsc")}
+                </SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -167,7 +183,9 @@ function BuyResidentialPage({
               <AccordionContent className="pb-0" forceMount>
                 <UICard className="grid gap-3 rounded-2xl border border-border bg-surface p-3 shadow-sm sm:grid-cols-2 sm:p-4 xl:grid-cols-3">
                   <div className="border-b border-border pb-2 sm:col-span-2 xl:col-span-3">
-                    <p className="text-xs text-muted-foreground">{t("listing.filtersHelp")}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {t("listing.filtersHelp")}
+                    </p>
                   </div>
                   <PriceFilterControl
                     initialTransactionType={initialFilters.transactionType}
@@ -177,13 +195,21 @@ function BuyResidentialPage({
                   />
                   <Label className="grid gap-2 text-sm font-semibold text-foreground">
                     {t("filter.city")}
-                    <Select defaultValue={initialFilters.city || undefined} name="city">
-                      <SelectTrigger aria-label={t("filter.city")} className="h-10 w-full rounded-xl bg-background px-3">
+                    <Select
+                      defaultValue={initialFilters.city || undefined}
+                      name="city"
+                    >
+                      <SelectTrigger
+                        aria-label={t("filter.city")}
+                        className="h-10 w-full rounded-xl bg-background px-3"
+                      >
                         <SelectValue placeholder={t("filter.anyCity")} />
                       </SelectTrigger>
                       <SelectContent>
                         {CITY_OPTIONS.map(({ value }) => (
-                          <SelectItem key={value} value={value}>{t(`city.${value}`)}</SelectItem>
+                          <SelectItem key={value} value={value}>
+                            {t(`city.${value}`)}
+                          </SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
@@ -204,8 +230,14 @@ function BuyResidentialPage({
                   />
                   <Label className="grid gap-2 text-sm font-semibold text-foreground">
                     {t("filter.minBedrooms")}
-                    <Select defaultValue={initialFilters.minBedrooms || undefined} name="minBedrooms">
-                      <SelectTrigger aria-label={t("filter.minBedrooms")} className="h-10 w-full rounded-xl bg-background px-3">
+                    <Select
+                      defaultValue={initialFilters.minBedrooms || undefined}
+                      name="minBedrooms"
+                    >
+                      <SelectTrigger
+                        aria-label={t("filter.minBedrooms")}
+                        className="h-10 w-full rounded-xl bg-background px-3"
+                      >
                         <SelectValue placeholder={t("filter.any")} />
                       </SelectTrigger>
                       <SelectContent>
@@ -213,18 +245,33 @@ function BuyResidentialPage({
                           <SelectItem key={bedrooms} value={String(bedrooms)}>
                             {bedrooms === 5
                               ? t("filter.bedroomsPlus", { count: bedrooms })
-                              : new Intl.NumberFormat(language === "fa" ? "fa-IR" : "en-US").format(bedrooms)}
+                              : new Intl.NumberFormat(
+                                  language === "fa" ? "fa-IR" : "en-US",
+                                ).format(bedrooms)}
                           </SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
                   </Label>
                   <div className="flex items-end gap-2 sm:col-span-2 xl:col-span-3">
-                    <Button className="h-9 rounded-lg px-3 text-xs font-bold" type="submit">
+                    <Button
+                      className="h-9 rounded-lg px-3 text-xs font-bold"
+                      type="submit"
+                    >
                       {t("filter.apply")}
                     </Button>
-                    <Button asChild className="h-9 rounded-lg px-3 text-xs font-bold" variant="outline">
-                      <Link href={category ? `/buy-residential?category=${category}` : "/buy-residential"}>
+                    <Button
+                      asChild
+                      className="h-9 rounded-lg px-3 text-xs font-bold"
+                      variant="outline"
+                    >
+                      <Link
+                        href={
+                          category
+                            ? `/buy-residential?category=${category}`
+                            : "/buy-residential"
+                        }
+                      >
                         {t("filter.clear")}
                       </Link>
                     </Button>
@@ -259,9 +306,15 @@ function BuyResidentialPage({
           <>
             <p className="mb-4 text-sm text-muted-foreground">
               {t("listing.showing", {
-                from: new Intl.NumberFormat(language === "fa" ? "fa-IR" : "en-US").format(firstItem),
-                to: new Intl.NumberFormat(language === "fa" ? "fa-IR" : "en-US").format(lastItem),
-                total: new Intl.NumberFormat(language === "fa" ? "fa-IR" : "en-US").format(pagination.total),
+                from: new Intl.NumberFormat(
+                  language === "fa" ? "fa-IR" : "en-US",
+                ).format(firstItem),
+                to: new Intl.NumberFormat(
+                  language === "fa" ? "fa-IR" : "en-US",
+                ).format(lastItem),
+                total: new Intl.NumberFormat(
+                  language === "fa" ? "fa-IR" : "en-US",
+                ).format(pagination.total),
               })}
             </p>
             <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
@@ -269,32 +322,55 @@ function BuyResidentialPage({
                 <Card key={profile._id} data={profile} language={language} />
               ))}
             </div>
-            <nav className="mt-8 flex flex-wrap items-center justify-center gap-3" aria-label={t("listing.paginationLabel")}>
+            <nav
+              className="mt-8 flex flex-wrap items-center justify-center gap-3"
+              aria-label={t("listing.paginationLabel")}
+            >
               {pagination.page > 1 ? (
-                <Button asChild className="h-auto rounded-xl px-4 py-2.5 text-sm font-semibold" variant="outline">
+                <Button
+                  asChild
+                  className="h-auto rounded-xl px-4 py-2.5 text-sm font-semibold"
+                  variant="outline"
+                >
                   <Link href={getPageHref(searchParams, pagination.page - 1)}>
-                  {t("listing.previous")}
+                    {t("listing.previous")}
                   </Link>
                 </Button>
               ) : (
-                <Button className="h-auto rounded-xl px-4 py-2.5 text-sm font-semibold opacity-40" disabled variant="outline">
+                <Button
+                  className="h-auto rounded-xl px-4 py-2.5 text-sm font-semibold opacity-40"
+                  disabled
+                  variant="outline"
+                >
                   {t("listing.previous")}
                 </Button>
               )}
               <span className="text-sm text-muted-foreground">
                 {t("listing.page", {
-                  page: new Intl.NumberFormat(language === "fa" ? "fa-IR" : "en-US").format(pagination.page),
-                  pages: new Intl.NumberFormat(language === "fa" ? "fa-IR" : "en-US").format(pagination.totalPages),
+                  page: new Intl.NumberFormat(
+                    language === "fa" ? "fa-IR" : "en-US",
+                  ).format(pagination.page),
+                  pages: new Intl.NumberFormat(
+                    language === "fa" ? "fa-IR" : "en-US",
+                  ).format(pagination.totalPages),
                 })}
               </span>
               {pagination.page < pagination.totalPages ? (
-                <Button asChild className="h-auto rounded-xl px-4 py-2.5 text-sm font-semibold" variant="outline">
+                <Button
+                  asChild
+                  className="h-auto rounded-xl px-4 py-2.5 text-sm font-semibold"
+                  variant="outline"
+                >
                   <Link href={getPageHref(searchParams, pagination.page + 1)}>
-                  {t("listing.next")}
+                    {t("listing.next")}
                   </Link>
                 </Button>
               ) : (
-                <Button className="h-auto rounded-xl px-4 py-2.5 text-sm font-semibold opacity-40" disabled variant="outline">
+                <Button
+                  className="h-auto rounded-xl px-4 py-2.5 text-sm font-semibold opacity-40"
+                  disabled
+                  variant="outline"
+                >
                   {t("listing.next")}
                 </Button>
               )}

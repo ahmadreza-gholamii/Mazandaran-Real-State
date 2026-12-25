@@ -50,7 +50,10 @@ function SignInPage() {
   };
 
   return (
-    <Card as="section" className="mx-auto max-w-md gap-0 rounded-3xl border border-border bg-surface p-6 shadow-lg shadow-black/5 sm:p-8">
+    <Card
+      as="section"
+      className="mx-auto max-w-md gap-0 rounded-3xl border border-border bg-surface p-6 shadow-lg shadow-black/5 sm:p-8"
+    >
       <p className="text-sm font-bold text-primary">{t("auth.welcome")}</p>
       <h1 className="mb-6 mt-2 text-2xl font-black">{t("auth.signinTitle")}</h1>
       <form className="grid gap-4" noValidate onSubmit={signinHandler}>
@@ -94,11 +97,23 @@ function SignInPage() {
         >
           {t("auth.forgotPasswordLink")}
         </Link>
-        {loading ? <Loader /> : <Button className="mt-2 h-auto min-h-12 rounded-xl px-5 py-3.5 font-bold shadow-sm hover:-translate-y-0.5 hover:shadow-md" size="lg" type="submit">{t("auth.signin")}</Button>}
+        {loading ? (
+          <Loader />
+        ) : (
+          <Button
+            className="mt-2 h-auto min-h-12 rounded-xl px-5 py-3.5 font-bold shadow-sm hover:-translate-y-0.5 hover:shadow-md"
+            size="lg"
+            type="submit"
+          >
+            {t("auth.signin")}
+          </Button>
+        )}
       </form>
       <p className="mt-6 text-center text-sm text-muted-foreground">
         {t("auth.noAccount")}{" "}
-        <Link className="font-bold text-primary hover:underline" href="/signup">{t("auth.signup")}</Link>
+        <Link className="font-bold text-primary hover:underline" href="/signup">
+          {t("auth.signup")}
+        </Link>
       </p>
     </Card>
   );

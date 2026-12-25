@@ -11,9 +11,9 @@ export async function getAuthenticatedReportAdmin() {
     return { error: "api.unauthenticated", status: 401 };
   }
   await connectDB();
-  const user = await User.findOne({ email: session.user.email }).select(
-    "_id role",
-  ).lean();
+  const user = await User.findOne({ email: session.user.email })
+    .select("_id role")
+    .lean();
   if (!user) return { error: "api.userMissing", status: 404 };
   if (!canManageListingReports(user.role)) {
     return { error: "api.forbidden", status: 403 };

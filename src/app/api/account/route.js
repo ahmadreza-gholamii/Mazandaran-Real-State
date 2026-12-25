@@ -24,11 +24,17 @@ export async function PATCH(req) {
     try {
       input = await req.json();
     } catch {
-      return NextResponse.json({ error: "api.requiredFields" }, { status: 400 });
+      return NextResponse.json(
+        { error: "api.requiredFields" },
+        { status: 400 },
+      );
     }
 
     if (!input || typeof input !== "object" || Array.isArray(input)) {
-      return NextResponse.json({ error: "api.requiredFields" }, { status: 400 });
+      return NextResponse.json(
+        { error: "api.requiredFields" },
+        { status: 400 },
+      );
     }
     const allowedFields = new Set([
       "fullName",
@@ -38,21 +44,25 @@ export async function PATCH(req) {
       "confirmPassword",
     ]);
     if (Object.keys(input).some((key) => !allowedFields.has(key))) {
-      return NextResponse.json({ error: "api.requiredFields" }, { status: 400 });
+      return NextResponse.json(
+        { error: "api.requiredFields" },
+        { status: 400 },
+      );
     }
 
-    const fullName = typeof input?.fullName === "string" ? input.fullName.trim() : "";
+    const fullName =
+      typeof input?.fullName === "string" ? input.fullName.trim() : "";
     if (!fullName || fullName.length > 80) {
       return NextResponse.json(
         { error: "account.invalidName" },
         { status: 400 },
       );
     }
-    if (typeof input?.phone !== "string" || !isValidIranianMobile(input.phone)) {
-      return NextResponse.json(
-        { error: "form.phoneInvalid" },
-        { status: 400 },
-      );
+    if (
+      typeof input?.phone !== "string" ||
+      !isValidIranianMobile(input.phone)
+    ) {
+      return NextResponse.json({ error: "form.phoneInvalid" }, { status: 400 });
     }
     const passwordChange = validateAccountPasswordChange({
       currentPassword: input.currentPassword,
@@ -83,7 +93,9 @@ export async function PATCH(req) {
     };
     const filter = { _id: currentUser._id };
     if (passwordChange.changeRequested) {
-      if (!(await verifyPassword(input.currentPassword, currentUser.password))) {
+      if (
+        !(await verifyPassword(input.currentPassword, currentUser.password))
+      ) {
         return NextResponse.json(
           { error: "account.currentPasswordInvalid" },
           { status: 403 },
@@ -120,9 +132,6 @@ export async function PATCH(req) {
     });
   } catch {
     console.error("Account update failed.");
-    return NextResponse.json(
-      { error: "common.serverError" },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: "common.serverError" }, { status: 500 });
   }
 }

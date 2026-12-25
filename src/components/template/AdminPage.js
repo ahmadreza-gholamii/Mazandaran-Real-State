@@ -13,7 +13,9 @@ function AdminPage({ profiles }) {
         <h1 className="mt-2 text-2xl font-black">
           {t("dashboard.adminPageTitle")}
         </h1>
-        <p className="mt-2 text-muted-foreground">{t("dashboard.adminWelcome")}</p>
+        <p className="mt-2 text-muted-foreground">
+          {t("dashboard.adminWelcome")}
+        </p>
       </div>
       <section aria-labelledby="admin-pending-listings" className="mt-8">
         <h2

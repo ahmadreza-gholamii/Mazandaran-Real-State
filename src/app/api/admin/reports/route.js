@@ -35,7 +35,9 @@ export async function GET(req) {
     const totalPages = Math.max(1, Math.ceil(total / limit));
     const page = Math.min(requestedPage, totalPages);
     const reports = await ListingReport.find(filter)
-      .select("listingId reason details status reviewHistory createdAt updatedAt")
+      .select(
+        "listingId reason details status reviewHistory createdAt updatedAt",
+      )
       .sort({ createdAt: -1, _id: -1 })
       .skip((page - 1) * limit)
       .limit(limit)

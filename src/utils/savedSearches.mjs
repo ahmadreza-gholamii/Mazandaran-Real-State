@@ -35,11 +35,7 @@ function escapeRegex(value) {
 
 function buildFilterFromCriteria(criteria) {
   const searchParams = new URLSearchParams();
-  for (const field of [
-    "transactionType",
-    "city",
-    ...NUMBER_FIELDS,
-  ]) {
+  for (const field of ["transactionType", "city", ...NUMBER_FIELDS]) {
     if (criteria[field] !== null && criteria[field] !== "") {
       searchParams.set(field, String(criteria[field]));
     }
@@ -57,12 +53,10 @@ function buildFilterFromCriteria(criteria) {
     hasElevator: criteria.hasElevator,
   });
   if (criteria.neighborhood) {
-    filter.neighborhood = new RegExp(
-      escapeRegex(criteria.neighborhood),
-      "i",
-    );
+    filter.neighborhood = new RegExp(escapeRegex(criteria.neighborhood), "i");
   }
-  if (criteria.amenities.length) filter.amenities = { $all: criteria.amenities };
+  if (criteria.amenities.length)
+    filter.amenities = { $all: criteria.amenities };
   if (criteria.hasParking !== null) {
     filter.hasParking = { $exists: true, $eq: criteria.hasParking };
   }
@@ -115,10 +109,11 @@ export function validateSavedSearchInput(input) {
     (category && !CATEGORIES.includes(category)) ||
     (transactionType && !TRANSACTION_TYPES.includes(transactionType)) ||
     (city && !CITY_VALUES.includes(city)) ||
-    typeof raw.neighborhood !== "undefined" &&
-      (typeof raw.neighborhood !== "string" || raw.neighborhood.length > 100) ||
-    typeof raw.q !== "undefined" &&
-      (typeof raw.q !== "string" || raw.q.length > 100)
+    (typeof raw.neighborhood !== "undefined" &&
+      (typeof raw.neighborhood !== "string" ||
+        raw.neighborhood.length > 100)) ||
+    (typeof raw.q !== "undefined" &&
+      (typeof raw.q !== "string" || raw.q.length > 100))
   ) {
     return { error: "savedSearches.invalidInput" };
   }
@@ -146,7 +141,8 @@ export function validateSavedSearchInput(input) {
     !Array.isArray(amenities) ||
     amenities.length > 20 ||
     amenities.some(
-      (item) => typeof item !== "string" || !item.trim() || item.trim().length > 100,
+      (item) =>
+        typeof item !== "string" || !item.trim() || item.trim().length > 100,
     )
   ) {
     return { error: "savedSearches.invalidInput" };
@@ -240,11 +236,7 @@ export function buildSavedSearchPublicationFilter(listing) {
         ? ["sari", ...LEGACY_MAZANDARAN_CITY_VALUES]
         : [listing.city];
     clauses.push({
-      $or: [
-        { city: null },
-        { city: "" },
-        { city: { $in: cities } },
-      ],
+      $or: [{ city: null }, { city: "" }, { city: { $in: cities } }],
     });
   }
   if (listing.neighborhood) {
@@ -263,9 +255,7 @@ export function buildSavedSearchPublicationFilter(listing) {
   }
 
   const price =
-    listing.transactionType === "rent"
-      ? listing.monthlyRent
-      : listing.price;
+    listing.transactionType === "rent" ? listing.monthlyRent : listing.price;
   if (typeof price === "number") {
     optionalAtMost("minPrice", price);
     optionalAtLeast("maxPrice", price);
@@ -351,7 +341,11 @@ export function buildSavedSearchURL(search) {
     "neighborhood",
     "q",
   ]) {
-    if (criteria[field] !== undefined && criteria[field] !== null && criteria[field] !== "") {
+    if (
+      criteria[field] !== undefined &&
+      criteria[field] !== null &&
+      criteria[field] !== ""
+    ) {
       params.set(field, String(criteria[field]));
     }
   }

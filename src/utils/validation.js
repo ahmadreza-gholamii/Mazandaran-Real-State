@@ -13,10 +13,7 @@ export function validateNewPassword(password) {
   if (typeof password !== "string" || password.length < 8) {
     return { error: "auth.passwordTooShort" };
   }
-  if (
-    password.length > 128 ||
-    new TextEncoder().encode(password).length > 72
-  ) {
+  if (password.length > 128 || new TextEncoder().encode(password).length > 72) {
     return { error: "auth.passwordTooLong" };
   }
   return { valid: true };

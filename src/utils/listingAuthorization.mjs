@@ -1,8 +1,6 @@
 export function isListingOwner(userId, listingOwnerId) {
   return Boolean(
-    userId &&
-      listingOwnerId &&
-      String(userId) === String(listingOwnerId),
+    userId && listingOwnerId && String(userId) === String(listingOwnerId),
   );
 }
 

@@ -96,10 +96,7 @@ function ForgotPasswordPage() {
         </form>
       )}
       <p className="mt-6 text-center text-sm text-muted-foreground">
-        <Link
-          className="font-bold text-primary hover:underline"
-          href="/signin"
-        >
+        <Link className="font-bold text-primary hover:underline" href="/signin">
           {t("auth.backToSignIn")}
         </Link>
       </p>

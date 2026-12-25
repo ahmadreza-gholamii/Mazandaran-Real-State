@@ -13,10 +13,7 @@ export async function PATCH(req, context) {
     }
     const { reportId } = await context.params;
     if (!isValidProfileId(reportId)) {
-      return NextResponse.json(
-        { error: "reports.notFound" },
-        { status: 404 },
-      );
+      return NextResponse.json({ error: "reports.notFound" }, { status: 404 });
     }
 
     let input;
@@ -39,10 +36,7 @@ export async function PATCH(req, context) {
       .select("status")
       .lean();
     if (!report) {
-      return NextResponse.json(
-        { error: "reports.notFound" },
-        { status: 404 },
-      );
+      return NextResponse.json({ error: "reports.notFound" }, { status: 404 });
     }
     const validation = validateListingReportReview(input, report.status);
     if (validation.error) {
@@ -81,9 +75,6 @@ export async function PATCH(req, context) {
     console.error("Listing report could not be reviewed.", {
       name: error instanceof Error ? error.name : "UnknownError",
     });
-    return NextResponse.json(
-      { error: "common.serverError" },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: "common.serverError" }, { status: 500 });
   }
 }

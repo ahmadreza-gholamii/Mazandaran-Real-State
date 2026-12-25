@@ -10,7 +10,10 @@ export async function GET() {
   try {
     const session = await getServerSession(authOptions);
     if (!session?.user?.email) {
-      return NextResponse.json({ error: "api.unauthenticated" }, { status: 401 });
+      return NextResponse.json(
+        { error: "api.unauthenticated" },
+        { status: 401 },
+      );
     }
 
     await connectDB();
@@ -35,9 +38,6 @@ export async function GET() {
     console.error("Could not load pending listing count.", {
       name: error instanceof Error ? error.name : "UnknownError",
     });
-    return NextResponse.json(
-      { error: "common.serverError" },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: "common.serverError" }, { status: 500 });
   }
 }

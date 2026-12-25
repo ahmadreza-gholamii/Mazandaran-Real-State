@@ -71,9 +71,13 @@ export function validateLeadUpdate(input, lead, now = new Date()) {
     Object.keys(input).length === 0 ||
     Object.keys(input).some(
       (key) =>
-        !["status", "priority", "note", "nextFollowUpAt", "completeFollowUp"].includes(
-          key,
-        ),
+        ![
+          "status",
+          "priority",
+          "note",
+          "nextFollowUpAt",
+          "completeFollowUp",
+        ].includes(key),
     )
   ) {
     return { error: "leads.invalidUpdate" };

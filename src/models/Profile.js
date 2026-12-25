@@ -1,8 +1,5 @@
 import { Schema, model, models } from "mongoose";
-import {
-  CITY_VALUES,
-  TRANSACTION_TYPES,
-} from "@/constants/listingOptions.mjs";
+import { CITY_VALUES, TRANSACTION_TYPES } from "@/constants/listingOptions.mjs";
 import { LISTING_STATUSES } from "@/utils/listingStatus.mjs";
 import { syncProfileCityEnum } from "@/utils/syncProfileCityEnum.mjs";
 

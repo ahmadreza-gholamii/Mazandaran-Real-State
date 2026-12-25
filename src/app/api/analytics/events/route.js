@@ -43,13 +43,18 @@ export async function POST(req) {
       );
     }
     if (isCrawler(req.headers.get("user-agent") || "")) {
-      return NextResponse.json({ recorded: false }, { status: 202, ...noStore });
+      return NextResponse.json(
+        { recorded: false },
+        { status: 202, ...noStore },
+      );
     }
 
     let input;
     try {
       input = JSON.parse(
-        (await readBoundedBody(req.body, MAX_EVENT_BODY_BYTES)).toString("utf8"),
+        (await readBoundedBody(req.body, MAX_EVENT_BODY_BYTES)).toString(
+          "utf8",
+        ),
       );
     } catch (error) {
       if (error?.statusCode === 413) {
@@ -71,7 +76,9 @@ export async function POST(req) {
       !input ||
       typeof input !== "object" ||
       Array.isArray(input) ||
-      Object.keys(input).some((key) => !["listingId", "eventType"].includes(key)) ||
+      Object.keys(input).some(
+        (key) => !["listingId", "eventType"].includes(key),
+      ) ||
       !isValidProfileId(input.listingId) ||
       !isListingAnalyticsEventType(input.eventType)
     ) {
@@ -115,9 +122,9 @@ export async function POST(req) {
 
     const session = await getServerSession(authOptions);
     if (session?.user?.email) {
-      const user = await User.findOne({ email: session.user.email }).select(
-        "_id role",
-      ).lean();
+      const user = await User.findOne({ email: session.user.email })
+        .select("_id role")
+        .lean();
       if (user && shouldExcludeAnalyticsViewer(user, profile.userId)) {
         return NextResponse.json(
           { recorded: false },
@@ -126,7 +133,10 @@ export async function POST(req) {
       }
     }
 
-    const visitorHash = hashVisitorId(rawVisitorId, process.env.NEXTAUTH_SECRET);
+    const visitorHash = hashVisitorId(
+      rawVisitorId,
+      process.env.NEXTAUTH_SECRET,
+    );
     dbSession = await mongoose.startSession();
     const result = await recordListingAnalyticsEvent({
       listingId: profile._id,

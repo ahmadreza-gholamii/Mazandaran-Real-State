@@ -1,13 +1,13 @@
-"use client"
+"use client";
 
-import { LuLanguages } from "react-icons/lu"
+import { LuLanguages } from "react-icons/lu";
 
-import { useDirection } from "@/components/providers/direction-provider"
-import { Button } from "@/components/ui/button"
+import { useDirection } from "@/components/providers/direction-provider";
+import { Button } from "@/components/ui/button";
 
 export function DirectionToggle({ className, ...props }) {
-  const { dir, setDir } = useDirection()
-  const nextDirection = dir === "rtl" ? "ltr" : "rtl"
+  const { dir, setDir } = useDirection();
+  const nextDirection = dir === "rtl" ? "ltr" : "rtl";
 
   return (
     <Button
@@ -21,5 +21,5 @@ export function DirectionToggle({ className, ...props }) {
       <LuLanguages aria-hidden="true" />
       {dir === "rtl" ? "English / LTR" : "فارسی / RTL"}
     </Button>
-  )
+  );
 }

@@ -60,25 +60,33 @@ function AddProfilePage({ data }) {
   const [isUploadingImages, setIsUploadingImages] = useState(false);
   const [removedImageIds, setRemovedImageIds] = useState([]);
   const submissionKeyRef = useRef(null);
-  const [profileData, setProfileData] = useState(
-    () =>
-      data
-        ? {
-            ...data,
-            price: formatPriceInput(data.price ?? ""),
-            transactionType: data.transactionType || "sale",
-            deposit: formatPriceInput(data.deposit ?? ""),
-            monthlyRent: formatPriceInput(data.monthlyRent ?? ""),
-            area: data.area === null || data.area === undefined ? "" : formatAreaInput(data.area),
-            bedrooms: data.bedrooms === null || data.bedrooms === undefined ? "" : String(data.bedrooms),
-            floor: data.floor === null || data.floor === undefined ? "" : String(data.floor),
-            hasParking: Boolean(data.hasParking),
-            hasElevator: Boolean(data.hasElevator),
-            city: getFormCity(data.city),
-            neighborhood: data.neighborhood || "",
-            images: data.images || [],
-          }
-        : createEmptyProfileData(),
+  const [profileData, setProfileData] = useState(() =>
+    data
+      ? {
+          ...data,
+          price: formatPriceInput(data.price ?? ""),
+          transactionType: data.transactionType || "sale",
+          deposit: formatPriceInput(data.deposit ?? ""),
+          monthlyRent: formatPriceInput(data.monthlyRent ?? ""),
+          area:
+            data.area === null || data.area === undefined
+              ? ""
+              : formatAreaInput(data.area),
+          bedrooms:
+            data.bedrooms === null || data.bedrooms === undefined
+              ? ""
+              : String(data.bedrooms),
+          floor:
+            data.floor === null || data.floor === undefined
+              ? ""
+              : String(data.floor),
+          hasParking: Boolean(data.hasParking),
+          hasElevator: Boolean(data.hasElevator),
+          city: getFormCity(data.city),
+          neighborhood: data.neighborhood || "",
+          images: data.images || [],
+        }
+      : createEmptyProfileData(),
   );
 
   const router = useRouter();
@@ -123,7 +131,8 @@ function AddProfilePage({ data }) {
           body,
         });
         const result = await response.json();
-        if (!response.ok) throw new Error(result.error || "images.uploadFailed");
+        if (!response.ok)
+          throw new Error(result.error || "images.uploadFailed");
 
         setProfileData((current) => ({
           ...current,
@@ -145,9 +154,7 @@ function AddProfilePage({ data }) {
       ),
     }));
     setRemovedImageIds((current) =>
-      current.includes(image.publicId)
-        ? current
-        : [...current, image.publicId],
+      current.includes(image.publicId) ? current : [...current, image.publicId],
     );
   };
 
@@ -216,10 +223,18 @@ function AddProfilePage({ data }) {
   };
 
   return (
-    <Card as="section" className="mx-auto max-w-3xl gap-0 rounded-3xl border border-border bg-surface p-5 shadow-sm sm:p-8">
+    <Card
+      as="section"
+      className="mx-auto max-w-3xl gap-0 rounded-3xl border border-border bg-surface p-5 shadow-sm sm:p-8"
+    >
       <p className="text-sm font-bold text-primary">{t("form.manage")}</p>
-      <h1 className="mb-6 mt-2 text-2xl font-black">{data ? t("form.editTitle") : t("form.createTitle")}</h1>
-      <form className="grid gap-5" onSubmit={data ? editHandler : submitHandler}>
+      <h1 className="mb-6 mt-2 text-2xl font-black">
+        {data ? t("form.editTitle") : t("form.createTitle")}
+      </h1>
+      <form
+        className="grid gap-5"
+        onSubmit={data ? editHandler : submitHandler}
+      >
         <TextInput
           title={t("form.title")}
           name="title"
@@ -280,7 +295,9 @@ function AddProfilePage({ data }) {
               type="file"
               accept="image/*"
               multiple
-              disabled={isLoading || isUploadingImages || profileData.images.length >= 5}
+              disabled={
+                isLoading || isUploadingImages || profileData.images.length >= 5
+              }
               onChange={uploadImages}
               className="h-14 w-full rounded-xl bg-background px-3 py-2 text-sm text-foreground file:me-3 file:h-11 file:rounded-lg file:border-0 file:bg-accent file:px-4 file:py-0 file:text-sm file:font-semibold file:text-primary sm:px-4"
             />
@@ -333,9 +350,21 @@ function AddProfilePage({ data }) {
         {isLoading || isUploadingImages ? (
           <Loader />
         ) : data ? (
-          <Button type="submit" size="lg" className="h-auto w-full rounded-xl px-5 py-3.5 font-bold transition hover:opacity-90 sm:w-auto">{t("form.save")}</Button>
+          <Button
+            type="submit"
+            size="lg"
+            className="h-auto w-full rounded-xl px-5 py-3.5 font-bold transition hover:opacity-90 sm:w-auto"
+          >
+            {t("form.save")}
+          </Button>
         ) : (
-          <Button type="submit" size="lg" className="h-auto w-full rounded-xl px-5 py-3.5 font-bold transition hover:opacity-90 sm:w-auto">{t("form.submit")}</Button>
+          <Button
+            type="submit"
+            size="lg"
+            className="h-auto w-full rounded-xl px-5 py-3.5 font-bold transition hover:opacity-90 sm:w-auto"
+          >
+            {t("form.submit")}
+          </Button>
         )}
       </form>
     </Card>

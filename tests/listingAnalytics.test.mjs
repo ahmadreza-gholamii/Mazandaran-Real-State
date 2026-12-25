@@ -213,17 +213,11 @@ test("protects analytics scopes and filters owner listings by authenticated ID",
   assert.equal(canAccessAnalyticsScope("unknown", { role: "ADMIN" }), false);
   assert.equal(shouldExcludeAnalyticsViewer(null, "owner-1"), false);
   assert.equal(
-    shouldExcludeAnalyticsViewer(
-      { _id: "owner-1", role: "USER" },
-      "owner-1",
-    ),
+    shouldExcludeAnalyticsViewer({ _id: "owner-1", role: "USER" }, "owner-1"),
     true,
   );
   assert.equal(
-    shouldExcludeAnalyticsViewer(
-      { _id: "admin-1", role: "ADMIN" },
-      "owner-1",
-    ),
+    shouldExcludeAnalyticsViewer({ _id: "admin-1", role: "ADMIN" }, "owner-1"),
     true,
   );
   assert.deepEqual(getOwnerAnalyticsListingFilter("owner-1"), {

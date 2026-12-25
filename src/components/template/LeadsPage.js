@@ -110,7 +110,10 @@ function LeadsPage() {
       </header>
 
       {isLoading ? (
-        <Card aria-live="polite" className="rounded-2xl p-6 text-muted-foreground">
+        <Card
+          aria-live="polite"
+          className="rounded-2xl p-6 text-muted-foreground"
+        >
           {t("leads.loading")}
         </Card>
       ) : hasError ? (
@@ -128,7 +131,10 @@ function LeadsPage() {
         </Card>
       ) : data ? (
         <>
-          <section aria-label={t("leads.insights")} className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+          <section
+            aria-label={t("leads.insights")}
+            className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6"
+          >
             {[
               ["new", data.insights.new],
               ["active", data.insights.active],
@@ -166,7 +172,10 @@ function LeadsPage() {
                 className="h-10 rounded-xl border border-border bg-background px-3 text-sm text-foreground"
                 maxLength={100}
                 onChange={(event) =>
-                  setFilters((current) => ({ ...current, q: event.target.value }))
+                  setFilters((current) => ({
+                    ...current,
+                    q: event.target.value,
+                  }))
                 }
                 value={filters.q}
               />
@@ -234,7 +243,10 @@ function LeadsPage() {
                     <span className="flex flex-wrap items-start justify-between gap-3">
                       <span className="min-w-0">
                         <span className="block truncate font-bold text-foreground">
-                          {lead.name || lead.phone || lead.email || t("leads.visitor")}
+                          {lead.name ||
+                            lead.phone ||
+                            lead.email ||
+                            t("leads.visitor")}
                         </span>
                         <span className="mt-1 block truncate text-sm text-primary">
                           {lead.listingTitle}
@@ -321,9 +333,13 @@ function LeadsPage() {
         </>
       ) : null}
       {!data?.canManage && data && (
-        <p className="text-xs text-muted-foreground">{t("leads.adminReadOnly")}</p>
+        <p className="text-xs text-muted-foreground">
+          {t("leads.adminReadOnly")}
+        </p>
       )}
-      <p className="text-xs text-muted-foreground">{t("leads.privacyNotice")}</p>
+      <p className="text-xs text-muted-foreground">
+        {t("leads.privacyNotice")}
+      </p>
     </div>
   );
 }
@@ -337,7 +353,8 @@ function LeadDetails({
 }) {
   const [detailRequest, setDetailRequest] = useState(null);
   const [detailRetry, setDetailRetry] = useState(0);
-  const detail = detailRequest?.id === leadSummary.id ? detailRequest.data : null;
+  const detail =
+    detailRequest?.id === leadSummary.id ? detailRequest.data : null;
   const detailError =
     detailRequest?.id === leadSummary.id && detailRequest.error;
 
@@ -453,9 +470,7 @@ function LeadDetailsContent({ lead, canManage, formatDate, onUpdate, t }) {
               <select
                 className="h-10 rounded-xl border border-border bg-background px-3 text-sm text-foreground"
                 disabled={isSaving}
-                onChange={(event) =>
-                  save({ status: event.target.value })
-                }
+                onChange={(event) => save({ status: event.target.value })}
                 value={lead.status}
               >
                 {getLeadStatusOptions(lead.status).map((status) => (
@@ -470,9 +485,7 @@ function LeadDetailsContent({ lead, canManage, formatDate, onUpdate, t }) {
               <select
                 className="h-10 rounded-xl border border-border bg-background px-3 text-sm text-foreground"
                 disabled={isSaving}
-                onChange={(event) =>
-                  save({ priority: event.target.value })
-                }
+                onChange={(event) => save({ priority: event.target.value })}
                 value={lead.priority}
               >
                 {LEAD_PRIORITIES.map((priority) => (
@@ -554,7 +567,10 @@ function LeadDetailsContent({ lead, canManage, formatDate, onUpdate, t }) {
         </p>
       )}
       {success && (
-        <p className="text-sm text-emerald-700 dark:text-emerald-300" role="status">
+        <p
+          className="text-sm text-emerald-700 dark:text-emerald-300"
+          role="status"
+        >
           {success}
         </p>
       )}
@@ -579,11 +595,16 @@ function LeadDetailsContent({ lead, canManage, formatDate, onUpdate, t }) {
       )}
 
       <section>
-        <h3 className="mb-2 font-bold text-foreground">{t("leads.activity")}</h3>
+        <h3 className="mb-2 font-bold text-foreground">
+          {t("leads.activity")}
+        </h3>
         {lead.activities.length ? (
           <ol className="grid gap-3 border-s-2 border-border ps-4">
             {lead.activities.map((activity, index) => (
-              <li className="relative text-sm" key={`${activity.createdAt}-${index}`}>
+              <li
+                className="relative text-sm"
+                key={`${activity.createdAt}-${index}`}
+              >
                 <span className="absolute -start-[21px] top-1 size-2 rounded-full bg-primary" />
                 <p className="font-semibold text-foreground">
                   {t(`leads.activity.${activity.type}`, {
@@ -614,7 +635,9 @@ function LeadDetailsContent({ lead, canManage, formatDate, onUpdate, t }) {
             ))}
           </ol>
         ) : (
-          <p className="text-sm text-muted-foreground">{t("leads.noActivity")}</p>
+          <p className="text-sm text-muted-foreground">
+            {t("leads.noActivity")}
+          </p>
         )}
       </section>
     </Card>

@@ -58,10 +58,12 @@ test("creates one lead per interested account and listing", async () => {
   assert.equal(saved.get("listing-1:buyer-1").ownerId, "owner-1");
   assert.equal(saved.get("listing-1:buyer-1").phone, "09120000000");
   assert.equal(
-    (await createLeadFromContact({
-      ...input,
-      listing: { _id: "listing-2", userId: "owner-1" },
-    })).status,
+    (
+      await createLeadFromContact({
+        ...input,
+        listing: { _id: "listing-2", userId: "owner-1" },
+      })
+    ).status,
     "created",
   );
 });
@@ -80,10 +82,9 @@ test("rejects unsupported lead sources and avoids self, admin, or anonymous lead
     repository,
   };
 
-  assert.deepEqual(
-    await createLeadFromContact({ ...input, user: null }),
-    { status: "ineligible" },
-  );
+  assert.deepEqual(await createLeadFromContact({ ...input, user: null }), {
+    status: "ineligible",
+  });
   assert.deepEqual(
     await createLeadFromContact({
       ...input,
@@ -103,10 +104,7 @@ test("rejects unsupported lead sources and avoids self, admin, or anonymous lead
 
 test("limits lead access to owners and read-only admin oversight", () => {
   assert.equal(canAccessLead(null, baseLead), false);
-  assert.equal(
-    canAccessLead({ _id: "owner-1", role: "USER" }, baseLead),
-    true,
-  );
+  assert.equal(canAccessLead({ _id: "owner-1", role: "USER" }, baseLead), true);
   assert.equal(
     canAccessLead({ _id: "other-owner", role: "USER" }, baseLead),
     false,
@@ -140,18 +138,15 @@ test("validates status changes, priorities, and internal notes", () => {
       .type,
     "status_changed",
   );
-  assert.deepEqual(
-    validateLeadUpdate({ status: "converted" }, baseLead, now),
-    { error: "leads.invalidStatusTransition" },
-  );
-  assert.deepEqual(
-    validateLeadUpdate({ priority: "urgent" }, baseLead, now),
-    { error: "leads.invalidPriority" },
-  );
-  assert.deepEqual(
-    validateLeadUpdate({ note: "  " }, baseLead, now),
-    { error: "leads.invalidNote" },
-  );
+  assert.deepEqual(validateLeadUpdate({ status: "converted" }, baseLead, now), {
+    error: "leads.invalidStatusTransition",
+  });
+  assert.deepEqual(validateLeadUpdate({ priority: "urgent" }, baseLead, now), {
+    error: "leads.invalidPriority",
+  });
+  assert.deepEqual(validateLeadUpdate({ note: "  " }, baseLead, now), {
+    error: "leads.invalidNote",
+  });
   assert.deepEqual(
     validateLeadUpdate({ note: "x".repeat(2001) }, baseLead, now),
     { error: "leads.invalidNote" },
@@ -194,9 +189,8 @@ test("schedules and completes follow-ups and rejects invalid completion", () => 
 });
 
 test("rejects arbitrary updates and malformed deduplication identities", () => {
-  assert.deepEqual(
-    validateLeadUpdate({ ownerId: "attacker" }, baseLead, now),
-    { error: "leads.invalidUpdate" },
-  );
+  assert.deepEqual(validateLeadUpdate({ ownerId: "attacker" }, baseLead, now), {
+    error: "leads.invalidUpdate",
+  });
   assert.throws(() => createLeadUpsertFilter(null, "user-1"));
 });
